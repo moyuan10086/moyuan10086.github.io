@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>友链 | Moyuan's website</title><meta name="author" content="moyuan"><meta name="copyright" content="moyuan"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#F4F8FF"><meta name="description" content=".friends-shell {     --fl-bg: rgba(255, 255, 255, 0.84);     --fl-bg-strong: rgba(255, 255, 255, 0.94);     --fl-border: rgba(96, 134, 212, 0.22);     --fl-border-hover: rgba(74, 125, 190, 0.55);">
+<meta property="og:type" content="website">
+<meta property="og:title" content="友链">
+<meta property="og:url" content="https://moyuan10086.github.io/friends/index.html">
+<meta property="og:site_name" content="Moyuan&#39;s website">
+<meta property="og:description" content=".friends-shell {     --fl-bg: rgba(255, 255, 255, 0.84);     --fl-bg-strong: rgba(255, 255, 255, 0.94);     --fl-border: rgba(96, 134, 212, 0.22);     --fl-border-hover: rgba(74, 125, 190, 0.55);">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://moyuan10086.github.io/images/newnewlogo.png">
+<meta property="article:published_time" content="2026-12-09T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T14:24:31.018Z">
+<meta property="article:author" content="moyuan">
+<meta property="article:tag" content="墨鵷">
+<meta property="article:tag" content="MOYUAN">
+<meta property="article:tag" content="网络安全">
+<meta property="article:tag" content="密码学">
+<meta property="article:tag" content="LLM Systems">
+<meta property="article:tag" content="AI安全">
+<meta property="article:tag" content="Agent工程">
+<meta property="article:tag" content="技术博客">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://moyuan10086.github.io/images/newnewlogo.png"><script type="application/ld+json"></script><link rel="shortcut icon" href="/images/favicon.png"><link rel="canonical" href="https://moyuan10086.github.io/friends/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.4"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#101527')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F4F8FF')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '友链',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'page'
+}</script><script defer src="/js/portfolio-language-bridge.js?v=2"></script><link rel="stylesheet" href="/css/ui-language.css?v=20260913"><script defer src="/js/post-titles-en.js?v=20260913"></script><script defer src="/js/ui-language.js?v=20261210-friends"></script><link rel="stylesheet" href="/css/mini-music.css?v=20260913-ui2"><script defer src="/js/music-source.js?v=20261125-lyric2"></script><script defer src="/js/mini-music.js?v=20261125-cover"></script><link rel="stylesheet" href="/css/custom.css?v=20261125-reading-bar"><script defer src="/js/reading-progress.js?v=20261125"></script><link rel="stylesheet" href="/css/ai-pet.css?v=20261125-v6"><script defer src="/js/ai-pet.js?v=20261125-v6"></script><link rel="stylesheet" href="/css/site-ui.css?v=20260912"><link rel="stylesheet" href="/css/ink-bird-flock.css?v=20261104"><link rel="stylesheet" href="/css/luoshen-texture.css?v=20261104-perf"><script defer src="/js/luoshen-texture.js?v=20261104-perf-v2"></script><script defer src="/js/ink-bird-flock.js?v=20261104-perf"></script><meta name="generator" content="Hexo 6.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/newnewlogo.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">67</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">270</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">23</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/home/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-feather-alt"></i><span> 序章</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-th"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/posts/"><i class="fa-fw fas fa-list"></i><span> 文章</span></a></div><div class="menus_item"><span class="site-page group"><span> 图库</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> 精选画廊</span></a></li><li><a class="site-page child" href="/gallery/#random-anime"><i class="fa-fw fas fa-dice"></i><span> 随机次元</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/games/"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span></a></div><div class="menus_item"><span class="site-page group"><span> 音乐</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐馆</span></a></li><li><a class="site-page child" href="/score/"><i class="fa-fw fas fa-wave-square"></i><span> 光轨音谱</span></a></li><li><a class="site-page child" href="/hello-world/"><i class="fa-fw fas fa-globe-asia"></i><span> Hello 环游世界</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div><div class="menus_item"><a class="site-page" href="/friends/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/portfolio/"><i class="fa-fw fas fa-cube"></i><span> 3D 作品集</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Moyuan's website</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/home/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-feather-alt"></i><span> 序章</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-th"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/posts/"><i class="fa-fw fas fa-list"></i><span> 文章</span></a></div><div class="menus_item"><span class="site-page group"><span> 图库</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> 精选画廊</span></a></li><li><a class="site-page child" href="/gallery/#random-anime"><i class="fa-fw fas fa-dice"></i><span> 随机次元</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/games/"><i class="fa-fw fas fa-gamepad"></i><span> 游戏</span></a></div><div class="menus_item"><span class="site-page group"><span> 音乐</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐馆</span></a></li><li><a class="site-page child" href="/score/"><i class="fa-fw fas fa-wave-square"></i><span> 光轨音谱</span></a></li><li><a class="site-page child" href="/hello-world/"><i class="fa-fw fas fa-globe-asia"></i><span> Hello 环游世界</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div><div class="menus_item"><a class="site-page" href="/friends/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/portfolio/"><i class="fa-fw fas fa-cube"></i><span> 3D 作品集</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">友链</h1></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="page-title">友链</div><div class="container" id="article-container"><style>
+  .friends-shell {
+    --fl-bg: rgba(255, 255, 255, 0.84);
+    --fl-bg-strong: rgba(255, 255, 255, 0.94);
+    --fl-border: rgba(96, 134, 212, 0.22);
+    --fl-border-hover: rgba(74, 125, 190, 0.55);
+    --fl-text: #1c2840;
+    --fl-muted: #5a6c8c;
+    --fl-accent: #4a7dbe;
+    --fl-accent-soft: rgba(74, 125, 190, 0.12);
+    --fl-shadow: 0 18px 42px rgba(42, 68, 122, 0.08);
+    --fl-shadow-hover: 0 22px 48px rgba(42, 68, 122, 0.15);
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 18px 64px;
+    color: var(--fl-text);
+  }
+  [data-theme='dark'] .friends-shell {
+    --fl-bg: rgba(20, 26, 40, 0.78);
+    --fl-bg-strong: rgba(24, 32, 48, 0.92);
+    --fl-border: rgba(138, 174, 240, 0.18);
+    --fl-border-hover: rgba(124, 176, 255, 0.52);
+    --fl-text: #e8effc;
+    --fl-muted: #9eb0cf;
+    --fl-accent: #7cb0ff;
+    --fl-accent-soft: rgba(124, 176, 255, 0.14);
+    --fl-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+    --fl-shadow-hover: 0 24px 52px rgba(0, 0, 0, 0.48);
+  }
+  .friends-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 40px 36px 34px;
+    margin-bottom: 30px;
+    background: var(--fl-bg);
+    border: 1px solid var(--fl-border);
+    box-shadow: var(--fl-shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .friends-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 88% 18%, rgba(110, 168, 254, 0.22), transparent 44%),
+      radial-gradient(circle at 10% 90%, rgba(164, 198, 255, 0.16), transparent 42%);
+  }
+  .friends-kicker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fl-accent);
+    background: var(--fl-accent-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .friends-hero h1 {
+    position: relative;
+    margin: 0 0 10px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--fl-text);
+  }
+  .friends-hero p {
+    position: relative;
+    margin: 0;
+    max-width: 640px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--fl-muted);
+  }
+  .friends-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 0 4px;
+  }
+  .friends-section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--fl-text);
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  .friends-count {
+    font-size: 13px;
+    color: var(--fl-muted);
+    background: var(--fl-accent-soft);
+    color: var(--fl-accent);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .friends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+    margin-bottom: 34px;
+  }
+  .friend-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: var(--fl-bg-strong);
+    border: 1px solid var(--fl-border);
+    box-shadow: var(--fl-shadow);
+    text-decoration: none !important;
+    color: inherit !important;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .friend-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--fl-border-hover);
+    box-shadow: var(--fl-shadow-hover);
+  }
+  .friend-avatar {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--fl-border);
+    background: var(--fl-accent-soft);
+    transition: transform 0.35s ease;
+  }
+  .friend-card:hover .friend-avatar {
+    transform: scale(1.06) rotate(4deg);
+  }
+  .friend-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .friend-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .friend-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fl-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .friend-arrow {
+    font-size: 13px;
+    color: var(--fl-accent);
+    opacity: 0.72;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .friend-card:hover .friend-arrow {
+    transform: translate(2px, -2px);
+    opacity: 1;
+  }
+  .friend-desc {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--fl-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .friend-host {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--fl-accent);
+    background: var(--fl-accent-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .friends-exchange {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px;
+  }
+  .friends-panel {
+    border-radius: 22px;
+    padding: 24px 26px;
+    background: var(--fl-bg);
+    border: 1px solid var(--fl-border);
+    box-shadow: var(--fl-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .friends-panel h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fl-text);
+  }
+  .friends-panel p,
+  .friends-panel li {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--fl-muted);
+  }
+  .friends-panel ul {
+    margin: 0 0 14px;
+    padding-left: 18px;
+  }
+  .site-meta-list {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--fl-accent-soft);
+    font-size: 13.5px;
+  }
+  .site-meta-row {
+    display: flex;
+    gap: 10px;
+    line-height: 1.6;
+  }
+  .site-meta-row strong {
+    flex: 0 0 56px;
+    color: var(--fl-text);
+  }
+  .site-meta-row span {
+    color: var(--fl-muted);
+    word-break: break-all;
+  }
+  .friends-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .friends-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-bg-strong);
+    color: var(--fl-text) !important;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+  .friends-btn:hover {
+    border-color: var(--fl-accent);
+    color: var(--fl-accent) !important;
+    transform: translateY(-1px);
+  }
+  @media (max-width: 780px) {
+    .friends-hero { padding: 28px 22px 24px; }
+    .friends-exchange { grid-template-columns: 1fr; }
+  }
+</style>
+
+<main class="friends-shell">
+  <section class="friends-hero" aria-label="Friends hero">
+    <div class="friends-kicker">FRIENDS · 邻里星图</div>
+    <h1>友链</h1>
+    <p>海内存知己，天涯若比邻。这里记录在互联网上相遇、彼此照亮的独立博客与同行者。</p>
+  </section>
+
+  <section aria-label="Friend links">
+    <div class="friends-section-head">
+      <h2>同行伙伴</h2>
+      <span class="friends-count" id="friends-count">1 位伙伴</span>
+    </div>
+    <div class="friends-grid" id="friends-grid">
+      <a class="friend-card" href="https://expl0rer.top/" target="_blank" rel="noopener noreferrer">
+        <img class="friend-avatar" src="https://expl0rer.top/img/avatar_hu_ad80615c0162fcaf.png" alt="Expl0rer.Ct" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='https://expl0rer.top/favicon.ico';">
+        <div class="friend-body">
+          <div class="friend-name-row">
+            <span class="friend-name">Expl0rer.Ct</span>
+            <span class="friend-arrow" aria-hidden="true">↗</span>
+          </div>
+          <p class="friend-desc">吾将上下而求索</p>
+          <span class="friend-host">expl0rer.top</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="friends-exchange" aria-label="Exchange info">
+    <div class="friends-panel">
+      <h3>本站信息</h3>
+      <div class="site-meta-list">
+        <div class="site-meta-row"><strong>名称</strong><span>Moyuan's website（墨鵷）</span></div>
+        <div class="site-meta-row"><strong>链接</strong><span>https://moyuan10086.github.io/</span></div>
+        <div class="site-meta-row"><strong>头像</strong><span>https://moyuan10086.github.io/images/newnewlogo.png</span></div>
+        <div class="site-meta-row"><strong>简介</strong><span>保持好奇，认真构建。网络安全 · 密码学 · AI Agent 工程</span></div>
+      </div>
+      <div class="friends-actions">
+        <button class="friends-btn" type="button" id="copy-friend-yaml">复制 YAML</button>
+        <button class="friends-btn" type="button" id="copy-friend-json">复制 JSON</button>
+      </div>
+    </div>
+    <div class="friends-panel">
+      <h3>交换友链</h3>
+      <ul>
+        <li>欢迎技术、安全、AI、思考与生活记录类独立博客互换友链。</li>
+        <li>站点可正常访问，保持原创与持续更新即可。</li>
+        <li>添加本站后，欢迎通过邮件或 GitHub 联系我附上你的站点信息。</li>
+      </ul>
+      <div class="friends-actions">
+        <a class="friends-btn" href="mailto:2572045628@qq.com?subject=%E7%94%B3%E8%AF%B7%E4%BA%A4%E6%8D%A2%E5%8F%8B%E9%93%BE">发送邮件 ↗</a>
+        <a class="friends-btn" href="https://github.com/moyuan10086" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var yamlText = [
+    "- name: Moyuan's website",
+    "  link: https://moyuan10086.github.io/",
+    "  avatar: https://moyuan10086.github.io/images/newnewlogo.png",
+    "  descr: 保持好奇，认真构建。网络安全 · 密码学 · AI Agent 工程"
+  ].join('\n');
+
+  var jsonText = JSON.stringify({
+    name: "Moyuan's website",
+    link: "https://moyuan10086.github.io/",
+    avatar: "https://moyuan10086.github.io/images/newnewlogo.png",
+    descr: "保持好奇，认真构建。网络安全 · 密码学 · AI Agent 工程"
+  }, null, 2);
+
+  function bindCopy(id, text, defaultLabel) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制！';
+          setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
+        }).catch(function () {});
+      }
+    });
+  }
+
+  bindCopy('copy-friend-yaml', yamlText, '复制 YAML');
+  bindCopy('copy-friend-json', jsonText, '复制 JSON');
+})();
+</script>
+
+</div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By moyuan</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.4</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.4"></script><script src="/js/main.js?v=5.5.4"></script><div class="js-pjax"></div><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([href="/"]):not([href="/index.html"]):not([href="/home/"]):not([href="/home/index.html"]):not([href="/music/"]):not([href="/games/"]):not([href="/score/"]):not([href="/hello-world/"]):not([href="/music/*"]):not([href="/games/"]):not([href="/games/*"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章标题或关键词..." type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.5.4"></script></div></div></body></html>
