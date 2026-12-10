@@ -67,10 +67,14 @@
     '探索星场':'Explore the starfield',
     '✦ 探索星场':'✦ Explore the starfield'
   });
-  let sourceTitle=document.title,renderedTitle=document.title;
+  let sourceTitle=document.title,renderedTitle=document.title,hasTranslated=false;
   function apply(){
     observer.disconnect();
     document.documentElement.dataset.uiLang=language;document.documentElement.lang=language==='en'?'en':'zh-CN';
+    let button=document.querySelector('#ui-language-toggle');
+    if(!button&&document.querySelector('#nav')){button=document.createElement('button');button.id='ui-language-toggle';button.type='button';document.querySelector('#nav').append(button);button.onclick=()=>setLanguage(language==='zh'?'en':'zh');}
+    if(button){button.textContent=language==='zh'?'EN':'中文';button.setAttribute('aria-label',language==='zh'?'Switch to English':'切换为中文');}
+    if(language==='zh'&&!hasTranslated)return;
     if(document.title!==renderedTitle)sourceTitle=document.title;
     const parts=sourceTitle.split(' | ');
     renderedTitle=language==='en'?[english(parts[0]),...parts.slice(1)].join(' | '):sourceTitle;
@@ -79,22 +83,22 @@
     let node;
     while((node=walker.nextNode())){
       const parent=node.parentElement;
-      if(!parent||parent.closest('script,style,textarea,code,pre,[data-language],#post #article-container,#playlist,.mm-list,#track-title,#track-artist'))continue;
+      if(!parent||parent.closest('script,style,textarea,code,pre,[data-language],#post #article-container,#playlist,.mm-list,#track-title,#track-artist,#luoshen-texture,#ink-bird-flock,#reading-progress-bar'))continue;
       const old=originals.get(node);let source=old&&node.nodeValue===old.rendered?old.source:node.nodeValue;
       const trimmed=source.trim();if(!trimmed)continue;
       const output=language==='en'?source.replace(trimmed,english(trimmed)):source;
       originals.set(node,{source,rendered:output});if(node.nodeValue!==output)node.nodeValue=output;
     }
     document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
-      if(el.closest('[data-language],#post #article-container'))return;
+      if(el.closest('[data-language],#post #article-container,#luoshen-texture,#ink-bird-flock'))return;
       const old=attributes.get(el)||{};
       for(const key of ['placeholder','aria-label','title']){if(!el.hasAttribute(key))continue;const now=el.getAttribute(key),item=old[key];const source=item&&now===item.rendered?item.source:now;const output=language==='en'?english(source):source;old[key]={source,rendered:output};if(now!==output)el.setAttribute(key,output);}
       attributes.set(el,old);
     });
-    let button=document.querySelector('#ui-language-toggle');
-    if(!button&&document.querySelector('#nav')){button=document.createElement('button');button.id='ui-language-toggle';button.type='button';document.querySelector('#nav').append(button);button.onclick=()=>setLanguage(language==='zh'?'en':'zh');}
-    if(button){button.textContent=language==='zh'?'EN':'中文';button.setAttribute('aria-label',language==='zh'?'Switch to English':'切换为中文');}
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+    hasTranslated=language==='en';
+    if(language==='en'){
+      observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+    }
   }
   let pending=false;
   const observer=new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;apply();});}});

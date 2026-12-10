@@ -61,9 +61,7 @@ function spaces(){
   const r=content?content.getBoundingClientRect():{left:W*.18,right:W*.82};
   articleBounds={left:clamp(r.left,24,W*.45),right:clamp(r.right,W*.55,W-24)};
   const selector='#page-header,#nav,#sidebar,#aside-content,#rightside,#footer,.home-hero-fullscreen,.hero-art,#mini-music,dialog,[role="dialog"],h1,h2,h3,h4,p,li,dt,dd,summary,blockquote,pre,table,img,video,iframe,button,input,select,textarea,.post-meta,.chapter,.eyebrow,.pagination,.gallery-item';
-  protectedRects=[...document.querySelectorAll(selector)].filter(el=>{
-    const style=getComputedStyle(el);return style.display!=='none'&&style.visibility!=='hidden'&&el.getClientRects().length;
-  }).map(el=>{const r=el.getBoundingClientRect();return {left:r.left-10,right:r.right+10,top:r.top-10,bottom:r.bottom+10,fixed:!!el.closest('#nav,#rightside,#mini-music,dialog,[role="dialog"]'),soft:el.matches('h1,h2,h3,h4,p,li,dt,dd,summary,blockquote,pre,table,.post-meta,.chapter,.eyebrow')};}).filter(r=>r.right>0&&r.left<W);
+  protectedRects=[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {left:r.left-10,right:r.right+10,top:r.top-10,bottom:r.bottom+10,fixed:!!el.closest('#nav,#rightside,#mini-music,dialog,[role="dialog"]'),soft:el.matches('h1,h2,h3,h4,p,li,dt,dd,summary,blockquote,pre,table,.post-meta,.chapter,.eyebrow')};}).filter(r=>r.right>0&&r.left<W);
   layoutScroll=scrollY;indexMasks();
   fullyCovered=protectedRects.some(r=>r.left<=0&&r.right>=W&&r.top<=0&&r.bottom>=H);
   const occupied=protectedRects.filter(r=>r.left<W*.7&&r.right>W*.3).sort((a,b)=>a.top-b.top);
@@ -124,41 +122,46 @@ neighbors:for(let ix=-1;ix<=1;ix++)for(let iy=-1;iy<=1;iy++){const bucket=grid.g
 const disturbance=Math.sin(clock*.55+b.seed)*NOISE*(b.isOutlier?.04:.012),target=Math.atan2(steerY,steerX)+disturbance;let delta=target-b.angle;while(delta>Math.PI)delta-=TAU;while(delta<-Math.PI)delta+=TAU;const turnLimit=mix(3,natural?1.8:3,morph),turn=clamp(delta*(1-Math.exp(-dt*4)),-dt*turnLimit,dt*turnLimit);b.nextAngle=b.angle+turn;b.bank+=(clamp(turn/(dt||1)*.13,-.38,.38)-b.bank)*(1-Math.exp(-dt*2.5));const depthWave=Math.sin(b.u*TAU*1.2+clock*.12+b.seed*.2)*24,shapeDepth=b.baseZ+Math.sin((b.shapeU||b.u)*TAU+clock*.07)*65+b.band*30;b.targetZ=clamp(mix(b.baseZ+depthWave,shapeDepth,morph)-b.bank*22+air.depth,25,600);b.z+=(b.targetZ-b.z)*(1-Math.exp(-dt*.65));b.nvx=Math.cos(b.nextAngle)*travel;b.nvy=Math.sin(b.nextAngle)*travel;}
 for(const b of birds){b.vx=b.nvx;b.vy=b.nvy;b.angle=b.nextAngle;b.x+=b.vx*dt;b.y+=b.vy*dt;b.phase+=dt*(4+b.size)*(b.speed/6);}
 }
+const LIGHT_STROKES=Array.from({length:8},(_,i)=>{const d=i/7;return 'rgb('+Math.round(mix(216,231,d))+','+Math.round(mix(158,184,d))+','+Math.round(mix(185,206,d))+')';});
+let orderedBirds=[],drawTick=0;
 function draw(){
   const perfStart=perfEnabled?performance.now():0;
   ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
-
-  const ordered=birds.slice().sort((a,b)=>b.z-a.z||a.index-b.index);
-  for(const b of ordered){
+  if(orderedBirds.length!==birds.length||(drawTick++&1)===0){
+    orderedBirds=birds.slice().sort((a,b)=>b.z-a.z||a.index-b.index);
+  }
+  const darkFill='rgb(130,87,107)',lightFill='rgb(255,246,250)',darkStroke='rgb(255,204,224)';
+  ctx.fillStyle=dark?darkFill:lightFill;
+  if(dark)ctx.strokeStyle=darkStroke;
+  const visibility=dark?1:1.1,sizeBase=W<820?1.04:1.22;
+  for(let i=0;i<orderedBirds.length;i++){
+    const b=orderedBirds[i];
     const p=project(b,true);
     if(p.x<-24||p.x>W+24||p.y<-24||p.y>H+24)continue;
     let clearance=1;
-    for(const r of maskGrid.get(Math.floor(p.x/MASK_CELL)+','+Math.floor(p.y/MASK_CELL))||[]){
-      const dx=Math.max(r.left-p.x,0,p.x-r.right),dy=Math.max(r.top-p.y,0,p.y-r.bottom);
-      // Leave enough clearance for the wider folded-paper silhouette.
-      clearance=Math.min(clearance,smooth(Math.hypot(dx,dy)/20));
-      if(clearance<.02)break;
+    const bucket=maskGrid.get(((p.x/MASK_CELL)|0)+','+((p.y/MASK_CELL)|0));
+    if(bucket){
+      for(let k=0;k<bucket.length;k++){
+        const r=bucket[k];
+        const dx=Math.max(r.left-p.x,0,p.x-r.right),dy=Math.max(r.top-p.y,0,p.y-r.bottom);
+        clearance=Math.min(clearance,smooth(Math.hypot(dx,dy)/20));
+        if(clearance<.02)break;
+      }
     }
     if(clearance<.02)continue;
     const windEmphasis=clamp(b.airPower||0,0,.85),foreground=smooth((150-b.z)/125);
-    // Light paper needs a readable rose contour; keep the geometric text mask.
-    const visibility=dark?1:1.1;
     const alpha=clamp(mix(b.alpha*(.4+p.near*.4)*mix(1,1.15,b.morph||0)+foreground*.08,.6,windEmphasis)*visibility,.12,.65)*clearance;
-    const s=clamp(b.size*(W<820?1.04:1.22)*Math.pow(p.scale/FOCUS_SCALE,.95)*(1+foreground*.25),.85,3.8);
-    // A paper plane banks as one rigid folded sheet; no fluttering wings.
+    const s=clamp(b.size*sizeBase*Math.pow(p.scale/FOCUS_SCALE,.95)*(1+foreground*.25),.85,3.8);
     const bankWidth=1-Math.abs(b.bank)*.55,c=Math.cos(b.angle),sn=Math.sin(b.angle);
-    const point=(x,y)=>[p.x+x*s*c-y*s*bankWidth*sn,p.y+x*s*sn+y*s*bankWidth*c];
-    const tip=point(2.5,0),upper=point(-1.7,-1.45),fold=point(-.75,0),lower=point(-1.7,1.45);
-    const depth=clamp(b.z/600,0,1);
+    const sc=s*c,ss=s*sn,sbs=s*bankWidth*sn,sbc=s*bankWidth*c;
+    const tipX=p.x+2.5*sc,tipY=p.y+2.5*ss;
+    const upX=p.x-1.7*sc+1.45*sbs,upY=p.y-1.7*ss-1.45*sbc;
+    const foldX=p.x-.75*sc,foldY=p.y-.75*ss;
+    const loX=p.x-1.7*sc-1.45*sbs,loY=p.y-1.7*ss+1.45*sbc;
     ctx.globalAlpha=alpha;
-    ctx.strokeStyle=dark?'rgb(255,204,224)':'rgb('+Math.round(mix(216,231,depth))+','+Math.round(mix(158,184,depth))+','+Math.round(mix(185,206,depth))+')';
-    ctx.fillStyle=dark?'rgb(130,87,107)':'rgb(255,246,250)';
+    if(!dark)ctx.strokeStyle=LIGHT_STROKES[Math.min(7,Math.max(0,(b.z/600*7)|0))];
     ctx.lineWidth=.7+p.near*.2+foreground*.08;
-    ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(...upper);ctx.lineTo(...fold);ctx.lineTo(...lower);ctx.closePath();ctx.fill();ctx.stroke();
-    // A slightly darker lower face makes the fold readable even at small sizes.
-    ctx.globalAlpha=alpha*.4;ctx.fillStyle=dark?'rgb(236,177,202)':'rgb(249,215,231)';
-    ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(...fold);ctx.lineTo(...lower);ctx.closePath();ctx.fill();
-    ctx.globalAlpha=alpha*.85;ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(...fold);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(upX,upY);ctx.lineTo(foldX,foldY);ctx.lineTo(loX,loY);ctx.closePath();ctx.moveTo(tipX,tipY);ctx.lineTo(foldX,foldY);ctx.fill();ctx.stroke();
   }
   ctx.globalAlpha=1;
 
@@ -170,7 +173,7 @@ function frame(now){
   syncScroll();
   // Covered scenes consume no idle animation frames; scrolling wakes them.
   if(fullyCovered){last=0;ctx.clearRect(0,0,W,H);return;}
-  if(lastRender&&now-lastRender<1000/30-1){raf=requestAnimationFrame(frame);return;}
+  if(lastRender&&now-lastRender<1000/24-1){raf=requestAnimationFrame(frame);return;}
   lastRender=now;
   const perfStart=perfEnabled?performance.now():0;
   const raw=last?Math.max(0,(now-last)/1000):FIXED_STEP;last=now;
@@ -209,11 +212,12 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerleave',()=>mouse.active=false);
 // Reuse the About page's existing background pause control.
 document.addEventListener('click',e=>{if(e.target.closest('[data-spiral-toggle]'))refresh();});
+const scheduleSpaces=(delay=240)=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(active)spaces();},delay);};
 addEventListener('scroll',()=>{
   if(!active)return;scrollParallax=clamp(scrollParallax+(scrollY-lastScroll)*.012,-4,4);lastScroll=scrollY;
   syncScroll();wake();
-  scrollActiveUntil=performance.now()+160;
-  clearTimeout(scrollTimer);scrollTimer=setTimeout(spaces,80);
+  scrollActiveUntil=performance.now()+200;
+  scheduleSpaces(260);
 },{passive:true});
 addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(refresh,150);});
 document.addEventListener('visibilitychange',()=>{hidden=document.hidden;cancelAnimationFrame(raf);raf=0;last=0;wake();});
@@ -221,9 +225,9 @@ document.addEventListener('pjax:send',pause);
 document.addEventListener('pjax:complete',refresh);
 addEventListener('pageshow',refresh);
 motion.addEventListener('change',refresh);
-document.addEventListener('toggle',()=>{if(active)spaces();},true);
-document.addEventListener('load',e=>{if(active&&e.target.tagName==='IMG')spaces();},true);
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(active)spaces();}).observe(document.body);
+document.addEventListener('toggle',()=>{if(active)scheduleSpaces(120);},true);
+document.addEventListener('load',e=>{if(active&&e.target.tagName==='IMG')scheduleSpaces(200);},true);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(active)scheduleSpaces(240);}).observe(document.body);
 new MutationObserver(()=>{dark=document.documentElement.dataset.theme==='dark';}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.__moyuanInkBirds={refresh,pause};
 refresh();

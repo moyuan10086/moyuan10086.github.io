@@ -59,6 +59,8 @@
   display: flex;
   flex-direction: column;
   animation: luoshen-fall var(--duration) linear var(--delay) infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .luoshen-run {
   display: flex;
