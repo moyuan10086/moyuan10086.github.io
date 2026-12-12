@@ -43,6 +43,16 @@ function showSky(t){
   intro.classList.toggle('sky-cover',skyReady && opacity>=.999);
 }
 let activeWork='';
+let covers;
+function prepareCovers(){
+  if(covers)return;
+  const template=portal.querySelector('img');
+  covers=projects.map(project=>{
+    const image=template.cloneNode(false);
+    image.src=project.cover;
+    return image;
+  });
+}
 const processSteps=[...portal.querySelectorAll('.my-project-process li')];
 const documentLines=[...portal.querySelectorAll('.my-document i')];
 function showProject(p){
@@ -70,7 +80,8 @@ function showProject(p){
   portal.querySelector('.my-project-description').hidden=true;
   text(portal.querySelector('em'),(language==='zh'?'查看项目':'View project')+' ↗');
   const image=portal.querySelector('img');
-  if(image.getAttribute('src')!==project.cover)image.src=project.cover;
+  // A reused img can keep painting the previous project until the new file decodes.
+  if(image!==covers[p])image.replaceWith(covers[p]);
 }
 function read(){
   progress=reduced?1:storyProgress(scrollY-intro.offsetTop,baseScroll(),extra,skyScroll);
@@ -87,6 +98,7 @@ function read(){
   replay.hidden=reduced||progress<.01;
   text(q('#my-language'),language==='zh'?'EN':'CN');q('#my-language').setAttribute('aria-label',language==='zh'?'Switch to English':'切换为中文');
   ['#my-enter','#my-stars','#my-build'].forEach((s,j)=>text(q(s),c.paths[j]));text(q('#my-terminal'),c.terminal);
+  if(progress>=.74&&progress<=.925)prepareCovers();
   if(progress>=.79&&progress<=.925)showProject(projectAt(progress,frames));
   const show=pulse(.84,.855,.906,.92,progress),enabled=chapter===9&&show>.8;
   portal.style.opacity=String(show);portal.style.transform='translate(-50%,-50%) perspective(1400px) rotateY('+((1-ease(.65,.68,progress))*-22)+'deg) scale('+(.88+.12*show)+')';

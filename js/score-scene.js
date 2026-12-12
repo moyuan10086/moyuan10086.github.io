@@ -2,6 +2,9 @@
 window.createScoreScene = function (frame, video, audio) {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  let hd = innerWidth >= 1200 && !connection?.saveData &&
+    !['slow-2g','2g','3g'].includes(connection?.effectiveType);
   let preview = true;
   video.muted = true;
 
@@ -10,12 +13,36 @@ window.createScoreScene = function (frame, video, audio) {
       video.pause();
       return;
     }
-    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+    if (!video.hasAttribute('src')) video.src = hd ? video.dataset.hd : video.dataset.src;
     video.playbackRate = audio.playbackRate;
-    video.play().catch(() => {}); // Autoplay restrictions leave the still visible.
+    if (video.paused) video.play().catch(() => {}); // Autoplay restrictions leave the still visible.
+  }
+  function fallback() {
+    video.classList.remove('visible');
+    if (!hd) return;
+    hd = false;
+    const position = video.currentTime;
+    video.src = video.dataset.src;
+    if (position > 0) video.currentTime = position;
+    sync();
   }
   video.addEventListener('playing', () => video.classList.add('visible'));
-  video.addEventListener('error', () => video.classList.remove('visible'));
+  video.addEventListener('error', fallback);
+  // Allow startup to settle. Switch only for sustained decoder overload.
+  let sample;
+  video.addEventListener('timeupdate', () => {
+    if (!hd || !video.getVideoPlaybackQuality || document.hidden || video.paused) return;
+    const q = video.getVideoPlaybackQuality();
+    // Ignore the initial load and compositor warm-up, especially on cold visits.
+    if (q.totalVideoFrames < 90 || !sample) {
+      sample = q;
+      return;
+    }
+    const count = q.totalVideoFrames - sample.totalVideoFrames;
+    if (count < 150) return;
+    if (q.droppedVideoFrames - sample.droppedVideoFrames > count * .08) fallback();
+    sample = q;
+  });
   audio.addEventListener('play', () => { preview = false; sync(); });
   for (const event of ['pause','playing','seeking','seeked','ratechange','ended']) {
     audio.addEventListener(event,sync);

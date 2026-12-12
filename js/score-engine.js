@@ -12,22 +12,56 @@
   const paper = '#fff0ce';
   let w,h,dpr,dragging=false;
   let game=null;
+  const surface={};
+  const glowDots=colors.map(color=>{
+    const dot=document.createElement('canvas');
+    dot.width=dot.height=128;
+    const pen=dot.getContext('2d');
+    const paint=pen.createRadialGradient(64,64,0,64,64,64);
+    for(const [at,fill] of [[0,'#fffdf5'],[.132,'#fffdf5'],[.15,color],[.33,color],[.35,color+'8a'],[1,color+'00']]){
+      paint.addColorStop(at,fill);
+    }
+    pen.fillStyle=paint;pen.fillRect(0,0,128,128);
+    return dot;
+  });
 
   function resize() {
     w=stage.clientWidth; h=stage.clientHeight;
-    dpr=Math.min(2,devicePixelRatio||1);
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    // Only allocate pixels for the rotated staves and the halo around them.
+    const portrait=w/h<1.06, width=portrait?w*.89:w*.445;
+    const scale=Math.min(width/590,h/(portrait?1060:690));
+    const rotation=portrait?-.135:-.244;
+    const cw=Math.ceil(width+84*scale);
+    const ch=Math.ceil(width*Math.abs(Math.sin(rotation))+280*scale);
+    const x=portrait?w*.50:w*.259, y=portrait?h*.347:h*.531;
+    Object.assign(surface,{rotation,scale,span:width/scale,cw,ch});
+    Object.assign(canvas.style,{width:cw+'px',height:ch+'px',left:x-cw/2+'px',top:y-ch/2+'px'});
+    dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(1600000/(cw*ch)));
+    canvas.width=Math.ceil(cw*dpr);canvas.height=Math.ceil(ch*dpr);
     scene.resize(w,h);
   }
 
   // Coordinates on one continuous grand staff. Avoid page jumps at bar lines.
   function staffVoice(list,bass) {
-    return list.map(([pitch,beat,duration,start,seconds])=>{
+    const notes=list.map(([pitch,beat,duration,start,seconds])=>{
       const step=Number(pitch.at(-1))*7+'CDEFGAB'.indexOf(pitch[0])-(bass?18:30);
       return {beat,duration,start,seconds,step,sharp:pitch.includes('#'),
         midi:(Number(pitch.at(-1))+1)*12+[0,2,4,5,7,9,11]['CDEFGAB'.indexOf(pitch[0])]+Number(pitch.includes('#')),
         y:(bass?146:42)-step*5.25};
     });
+    // Pair stems once so a pair cannot flip when its neighbour scrolls out.
+    for(let i=0;i+1<notes.length;i++){
+      const n=notes[i],next=notes[i+1];
+      if(n.duration<.68 && next.duration<.68 && next.beat-n.beat<.61 &&
+        Math.floor(n.beat/4)===Math.floor(next.beat/4) && Math.abs(next.step-n.step)<=5){
+        const direction=n.step+next.step>=8?1:-1;
+        const y=(direction>0?Math.max(n.y,next.y):Math.min(n.y,next.y))+direction*29;
+        n.beam={direction,y,width:(next.beat-n.beat)*77};
+        next.beam={direction,y};
+        i++;
+      }
+    }
+    return notes;
   }
   function currentIndex(notes,time) {
     let lo=0,hi=notes.length;
@@ -112,13 +146,10 @@
     ctx.restore();
   }
   function drawStaff(seconds,indices) {
-    const portrait=w/h<1.06;
-    const width=portrait?w*.89:w*.445;
-    const scale=Math.min(width/590,h/(portrait?1060:690));
-    const span=width/scale;
+    const {rotation,scale,span,cw,ch}=surface;
     ctx.save();
-    ctx.translate(portrait ? w*.50 : w*.259,portrait ? h*.347 : h*.531);
-    if(state.tilted)ctx.rotate(portrait?-.135:-.244);
+    ctx.translate(cw/2,ch/2);
+    if(state.tilted)ctx.rotate(rotation);
     ctx.scale(scale,scale);
     ctx.translate(-span/2,-73);
     const lastEvent=state.piece.events.at(-1);
@@ -129,7 +160,6 @@
     const lines=ctx.createLinearGradient(0,0,span,0);
     lines.addColorStop(0,'#fff0c992');lines.addColorStop(.58,'#fff0c9ca');lines.addColorStop(1,'#ffedbf80');
     ctx.strokeStyle=ctx.fillStyle=lines;
-    ctx.shadowColor='rgba(90,48,55,.34)';ctx.shadowBlur=3*scale;
     for(let j=0;j<5;j++) {
       line(0,j*10.5,span,j*10.5,1.55);
       line(0,104+j*10.5,span,104+j*10.5,1.55);
@@ -154,33 +184,20 @@
           const proximity=Math.max(0,1-Math.abs(n.start-seconds)/(.32*state.rate));
           ctx.save();
           ctx.globalAlpha=Math.min(1,Math.max(0,(span+16-x)/38));
-          ctx.fillStyle=ctx.shadowColor=colors[v];
-          ctx.shadowBlur=12+12*proximity;
-          ctx.beginPath();ctx.arc(x,n.y,10+2*proximity,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#fffdf5';
-          ctx.beginPath();ctx.arc(x,n.y,4+2*proximity,0,Math.PI*2);ctx.fill();
+          const r=30+7*proximity;
+          ctx.drawImage(glowDots[v],x-r,n.y-r,2*r,2*r);
           ctx.restore();
         }
         return;
       }
       const idx=indices[v];
-      let joining=null;
       for(let j=Math.max(0,idx-24);j<notes.length;j++) {
         const n=notes[j],x=xAt(n.beat);
         if(x<39)continue;
         if(x>span+16)break;
         const active=idx===j && seconds<n.start+n.seconds;
         ctx.globalAlpha=(state.enabled[v]?(active?1:.79):.22)*Math.min(1,(x-38)/22,(span+16-x)/50);
-        const next=notes[j+1];
-        const beam=joining;
-        joining=null;
-        if(!beam && next && n.duration<.68 && next.duration<.68 && next.beat-n.beat<.61 &&
-           Math.floor(n.beat/4)===Math.floor(next.beat/4) && Math.abs(next.step-n.step)<=5) {
-          const direction=n.step+next.step>=8?1:-1;
-          const y=(direction>0?Math.max(n.y,next.y):Math.min(n.y,next.y))+direction*29;
-          joining={direction,y};
-          glyph(n,x,v,active,{direction,y,width:xAt(next.beat)-x});
-        }else glyph(n,x,v,active,beam);
+        glyph(n,x,v,active,n.beam);
       }
       ctx.globalAlpha=1;
       if(state.enabled[v])orb(notes,idx,seconds,xAt,colors[v]);
@@ -193,29 +210,33 @@
     const t=Math.floor(sec||0);
     return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
   }
+  let lastProgress=-1;
   function updateTime(seconds) {
+    if(!dragging && seconds>lastProgress && seconds-lastProgress<.066 && !audio.paused)return;
+    lastProgress=seconds;
     const dur=Number.isFinite(audio.duration)?audio.duration:0;
     const pct=dur?Math.min(100,seconds/dur*100):0;
     el('progress-fill').style.width=pct+'%';
     el('progress-thumb').style.left=pct+'%';
-    el('progress').setAttribute('aria-valuenow',Math.round(pct));
-    el('time-cur').textContent=format(seconds);
-    el('time-tot').textContent=dur?format(dur):'--:--';
+    const percent=String(Math.round(pct));
+    if(progress.getAttribute('aria-valuenow')!==percent)progress.setAttribute('aria-valuenow',percent);
+    const time=format(seconds),total=dur?format(dur):'--:--';
+    if(el('time-cur').textContent!==time)el('time-cur').textContent=time;
+    if(el('time-tot').textContent!==total)el('time-tot').textContent=total;
   }
   function render(now) {
     requestAnimationFrame(render);
     if(document.hidden)return;
     // The media element is the sole clock, including after seeks and rate changes.
     const seconds=audio.currentTime||0;
-    const indices=state.voices.map(notes=>currentIndex(notes,seconds));
     if(game && !audio.paused && !audio.seeking && game.advance(seconds,state.rate)) {
       el('result').textContent='MISS · 最高 '+game.stats.best+' 连击';
     }
     if(state.last===seconds)return;
     state.last=seconds;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,w,h);
-    if(state.staff || game)drawStaff(seconds,indices);
+    ctx.clearRect(0,0,surface.cw,surface.ch);
+    if(state.staff || game)drawStaff(seconds,game?null:state.voices.map(notes=>currentIndex(notes,seconds)));
     updateTime(seconds);
   }
 
@@ -290,7 +311,9 @@
   audio.addEventListener('play',icon);
   audio.addEventListener('pause',icon);
   for(const name of ['loadedmetadata','durationchange','seeked','ended'])audio.addEventListener(name,()=>state.last=null);
-  canvas.addEventListener('click',toggle);
+  stage.addEventListener('click',e=>{
+    if(!e.target.closest('button,input,.score-hud,.score-piece-bar'))toggle();
+  });
   el('play-btn').addEventListener('click',toggle);
   el('restart-btn').onclick=()=>{audio.currentTime=0;play();};
   buttons.forEach(b=>b.onclick=()=>loadPiece(b.dataset.piece,true));
