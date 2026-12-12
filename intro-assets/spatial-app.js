@@ -161,7 +161,7 @@ if(!reduced){
     if(switched)return;
     switched=true;
     try{
-      const {mountInkCanvas}=await import('./ink-canvas.js?v=20261212-studio');
+      const {mountInkCanvas}=await import('./ink-canvas.js?v=20261212-contact');
       mountInkCanvas(host,()=>progress);
     }catch(error){
       q('#fallback').classList.add('visible');
@@ -169,6 +169,6 @@ if(!reduced){
     }
   }
   host.addEventListener('ink-renderer-unavailable',useCanvas,{once:true});
-  import('./spatial-scene.js?v=20261212-studio').then(m=>m.mount(host,()=>worldProgress(progress))).catch(useCanvas);
+  import('./spatial-scene.js?v=20261212-contact').then(m=>m.mount(host,()=>worldProgress(progress))).catch(useCanvas);
 }
 if(!reduced)import('/intro-assets/narrative-scene.js').then(m=>m.mountNarrative(intro,()=>progress,()=>language)).catch(e=>console.error('Narrative scene failed',e));

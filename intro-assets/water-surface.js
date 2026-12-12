@@ -1,3 +1,4 @@
+import {ringX} from './water-path.js?v=20261212-contact';
 // A damped height field in the water plane. Compress the distant shoreline,
 // absorb reflections at the viewport boundary and resample pointer strokes.
 export const shoreline=.515;
@@ -62,7 +63,7 @@ export function waterGrid(aspect,compact=false){
     }
   }
   return {width,height,row,touch,step,reset,normals,get surface(){return surface;},
-    get active(){return rest>0;},impact(){disturbance((width-1)*.5,row(.674),4.7,4.1);}};
+    get active(){return rest>0;},impact(){disturbance((width-1)*.5,row(.674),2.2,3.1);}};
 }
 
 // Refract the actual reflection, with subpixel sampling. Only read the
@@ -72,8 +73,8 @@ export function reflection(image,w,h,grid){
   const width=pane.width=Math.min(1024,Math.round(w),Math.round(Math.sqrt(315000*w/h/(1-shoreline)))),height=pane.height=Math.round(width*h/w*(1-shoreline));
   const offset=h*shoreline;
   const pen=pane.getContext('2d',{willReadFrequently:true});
-  const cover=Math.max(w,h*16/9),ch=cover*9/16;
-  pen.drawImage(image,(w-cover)*width/w/2,((h-ch)*.674-offset)*height/(h-offset),cover*width/w,ch*height/(h-offset));
+  const cover=Math.max(w/(2*(1-ringX)),h*16/9),ch=cover*9/16;
+  pen.drawImage(image,(w*.5-cover*ringX)*width/w,((h-ch)*.674-offset)*height/(h-offset),cover*width/w,ch*height/(h-offset));
   const source=pen.getImageData(0,0,width,height).data;
   const output=pen.createImageData(width,height),dest=output.data;
   const gw=grid.width,gh=grid.height;

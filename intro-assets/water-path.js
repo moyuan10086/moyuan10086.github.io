@@ -8,4 +8,21 @@ export function waterCameraAt(progress){
   return {origin:forward.map(v=>-v*distance),forward,dive,distance};
 }
 export function dropHeight(opening){return .96*(1-Math.min(1,Math.max(0,opening/IMPACT_TIME))**2);}
-export const dropProfile=[[0,-.041],[.018,-.035],[.030,-.018],[.034,.004],[.028,.025],[.016,.051],[.006,.079],[0,.108]];
+// In the landscape the centre of the printed rings is at (661,485) of 1280×720.
+export const ringX=661/1280;
+export const dropProfile=[[0,0],[.019,.005],[.031,.019],[.034,.036],[.028,.054],[.014,.077],[.004,.098],[0,.11]];
+export function dropPose(age,dive){
+  const elapsed=age-IMPACT_TIME;
+  const squeeze=smooth(0,.105,elapsed);
+  // Anchor the bottom pole to the surface throughout compression. Once the
+  // camera starts descending, fade out before it can pass the falling drop.
+  const opacity=1-smooth(.002,.055,dive);
+  return {
+    elapsed,opacity,
+    lift:dropHeight(age),
+    width:1+squeeze*.68,
+    height:(1-.13*smooth(.7,1.35,age))*(1-squeeze),
+    alpha:opacity*(1-smooth(.024,.105,elapsed)),
+    pool:smooth(0,.065,elapsed)*(1-smooth(.2,1.65,elapsed))*opacity
+  };
+}

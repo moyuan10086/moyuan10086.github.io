@@ -1,7 +1,7 @@
 import * as THREE from '/intro-assets/three.module.min.js';
 import {inkField,fieldAt,birdPose,featherPose,fieldSize,curvature} from './ink-depth.js';
 import {ease,pulse,clamp,cameraAt,topology,relations} from './story-state.js';
-import {createWater,noiseGLSL} from './ink-water.js?v=20261212-wave';
+import {createWater,noiseGLSL} from './ink-water.js?v=20261212-contact';
 import {createInkProcess} from './ink-process.js';
 
 export async function mount(host,getProgress){

@@ -1,5 +1,5 @@
-import {waterGrid,reflection} from './water-surface.js';
-import {IMPACT_TIME,dropHeight,waterCameraAt} from './water-path.js';
+import {waterGrid,reflection} from './water-surface.js?v=20261212-contact';
+import {IMPACT_TIME,dropPose,ringX,waterCameraAt} from './water-path.js?v=20261212-contact';
 import {ease,pulse,worldProgress} from './story-state.js?v=20261212-studio';
 import {inkField,fieldSize,birdPose,featherPose} from './ink-depth.js';
 import {viewAt,drawInkPoints,inkTexture,drawSurface} from './ink-projection.js';
@@ -49,9 +49,56 @@ export function mountInkCanvas(host,getProgress){
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   function background(image,alpha,zoom=1,anchor=.5,sourceY=.5){
     if(!image.naturalWidth||alpha<=0)return;
-    const w=Math.max(width,height*16/9)*zoom,h=w*9/16;
+    const cx=image===landscape?ringX:.5;
+    const w=Math.max(width/(2*(1-cx)),height*16/9)*zoom,h=w*9/16;
     ctx.globalAlpha=alpha;
-    ctx.drawImage(image,(width-w)/2,height*anchor-h*sourceY,w,h);
+    ctx.drawImage(image,width*.5-w*cx,height*anchor-h*sourceY,w,h);
+  }
+  function openingDrop(x,y,pose){
+    const {lift,elapsed,alpha,pool,opacity}=pose;
+    if(!opacity||elapsed>1.65)return;
+    ctx.save();
+    ctx.translate(x,y);
+    const r=Math.max(7,Math.min(width*.023,height*.0145));
+    // Soften the painted rings until the travelling wave reaches them.
+    const span=Math.max(width/(2*(1-ringX)),height*16/9)*.17;
+    ctx.save();
+    ctx.scale(span,span*.23);
+    const mist=ctx.createRadialGradient(0,0,0,0,0,1);
+    mist.addColorStop(0,'#f2f2f2');mist.addColorStop(.54,'#f1f1f1ef');mist.addColorStop(1,'#efefef00');
+    ctx.fillStyle=mist;ctx.globalAlpha=opacity*(1-ease(0,.74,elapsed));
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+    const contact=alpha*(1-ease(0,.28,lift));
+    if(pool||contact){
+      ctx.save();
+      const spread=r*(1.45+Math.sqrt(Math.max(0,elapsed))*6);
+      ctx.scale(spread,spread*.21);
+      const ink=ctx.createRadialGradient(0,0,0,0,0,1);
+      ink.addColorStop(0,'#141718');ink.addColorStop(.43,'#303436aa');ink.addColorStop(1,'#38383600');
+      ctx.fillStyle=ink;ctx.globalAlpha=.82*pool+.46*contact;
+      ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+    if(alpha>0){
+      ctx.translate(0,-lift*height*.44);
+      ctx.scale(r*pose.width,r*pose.height);
+      ctx.globalAlpha=alpha;
+      ctx.beginPath();
+      ctx.moveTo(0,-3.28);
+      ctx.bezierCurveTo(-.1,-2.36,-1,-1.91,-1,-1.02);
+      ctx.bezierCurveTo(-1,-.4,-.55,0,0,0);
+      ctx.bezierCurveTo(.55,0,1,-.4,1,-1.02);
+      ctx.bezierCurveTo(1,-1.91,.1,-2.36,0,-3.28);
+      const body=ctx.createRadialGradient(-.27,-1.32,.04,0,-1.1,1.23);
+      for(const [p,c] of [[0,'#43494b'],[.46,'#181b1c'],[.7,'#0b0d0e'],[.88,'#505553'],[1,'#171919']])body.addColorStop(p,c);
+      ctx.fillStyle=body;ctx.fill();
+      ctx.fillStyle='#ffffffea';ctx.beginPath();
+      ctx.ellipse(-.44,-1.57,.117,.36,.46,0,tau);ctx.fill();
+      ctx.fillStyle='#dce4e3b0';ctx.beginPath();
+      ctx.ellipse(.54,-.47,.06,.245,.73,0,tau);ctx.fill();
+    }
+    ctx.restore();
   }
   // The near-water pass uses moving contour lines as the lens approaches
   // the impact point. Fade them as the camera breaks through the surface.
@@ -95,10 +142,12 @@ export function mountInkCanvas(host,getProgress){
     if(host.closest('.sky-cover'))return;
     if(now-last<32){wake();return;}
     const dt=last?Math.min((now-last)/1000,.1):0;
-    age+=dt;last=now;
+    if(landscape.naturalWidth)age+=age<IMPACT_TIME+.12?Math.min(.04,dt):dt;
+    last=now;
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     if(p>=.37 && p<.84)return; // The narrative and build layers take over here.
     const t=worldProgress(p),follow=1-Math.exp(-dt*5);
+    if(!landscape.naturalWidth && t<.018)return;
     aim.x+=(target.x-aim.x)*follow;aim.y+=(target.y-aim.y)*follow;
     if((t<.2 && (t>.018 || age<IMPACT_TIME+4.2 || grid.active)) || Math.abs(aim.x-target.x)+Math.abs(aim.y-target.y)>.0001)wake();
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -108,23 +157,26 @@ export function mountInkCanvas(host,getProgress){
     host.dataset.progress=t.toFixed(4);
     const {dive,distance}=waterCameraAt(t),zoom=1+dive*5;
     const anchor=.674-.174*ease(0,.35,dive),water=1-ease(.155,.193,t);
-    const unit=Math.min(width,height),x=width*.5,y=height*anchor;
+    const x=width*.5,y=height*anchor;
     background(landscape,water,zoom,anchor,.674);
     waterDetail(t,dive,distance);
     background(finale,ease(.91,.96,t));
-    if(age<IMPACT_TIME && p<.105){
-      ctx.globalAlpha=1;ctx.fillStyle='#242420';
-      ctx.beginPath();ctx.ellipse(x,y-dropHeight(age)*height*.44,unit*.012,unit*.018,0,0,tau);ctx.fill();
-    }else if(!hit){
-      hit=true;grid.impact();
-      if(p<.105)window.dispatchEvent(new Event('moyuan:ink-impact'));
+    const pose=dropPose(age,dive);
+    if(!hit && (pose.elapsed>=0 || !pose.opacity)){
+      hit=true;
+      if(pose.opacity){
+        grid.impact();
+        window.dispatchEvent(new Event('moyuan:ink-impact'));
+      }
     }
     if(t<.075 && landscape.naturalWidth && (grid.active || age<IMPACT_TIME+4.2)){
       if(!paint)paint=reflection(landscape,width,height,grid);
       grid.step(dt);
-      ctx.globalAlpha=1-ease(.026,.075,t);
+      ctx.globalAlpha=1-ease(.025,.045,t);
       paint(ctx,age);
     }
+    // Composite the airborne ink ABOVE the refracted lake, down to first contact.
+    if(landscape.naturalWidth && (!hit || pose.elapsed>=0))openingDrop(x,y,pose);
     mist(t);
     drawInkPoints(ctx,view,t,field,dpr);
     drawSurface(ctx,view,bird,birdPose(t,compact));
