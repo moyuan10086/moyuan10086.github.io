@@ -1,8 +1,9 @@
-/* Cao Zhi's Luoshen Fu, a quiet marginal texture. CSS owns all motion. */
+/* Classical prose in the two margins. CSS moves a pair of identical runs. */
 (() => {
   'use strict';
   if (window.__moyuanLuoshen) { window.__moyuanLuoshen.refresh(); return; }
   const passages = [
+    ['洛神賦',
     '黃初三年余朝京師還濟洛川古人有言斯水之神名曰宓妃感宋玉對楚王神女之事遂作斯賦其辭曰',
     '余從京域言歸東藩背伊闕越轘轅經通谷陵景山日既西傾車殆馬煩爾乃稅駕乎蘅皋秣駟乎芝田',
     '於是精移神駭忽焉思散俯則未察仰以殊觀睹一麗人於巖之畔乃援御者而告之曰爾有覿於彼者乎',
@@ -13,6 +14,25 @@
     '踐遠遊之文履曳霧綃之輕裾微幽蘭之芳藹兮步踟躕於山隅於是忽焉縱體以遨以嬉',
     '凌波微步羅襪生塵動無常則若危若安進止難期若往若還轉眄流精光潤玉顏含辭未吐氣若幽蘭',
     '屏翳收風川后靜波馮夷鳴鼓女媧清歌騰文魚以警乘鳴玉鸞以偕逝六龍儼其齊首載雲車之容裔'
+    ],
+    ['蘭亭集序',
+      '永和九年歲在癸丑暮春之初會于會稽山陰之蘭亭修禊事也群賢畢至少長咸集',
+      '此地有崇山峻嶺茂林修竹又有清流激湍映帶左右引以為流觴曲水列坐其次',
+      '雖無絲竹管弦之盛一觴一詠亦足以暢敘幽情是日也天朗氣清惠風和暢',
+      '仰觀宇宙之大俯察品類之盛所以遊目騁懷足以極視聽之娛信可樂也'
+    ],
+    ['滕王閣序',
+      '落霞與孤鶩齊飛秋水共長天一色漁舟唱晚響窮彭蠡之濱雁陣驚寒聲斷衡陽之浦',
+      '潦水盡而寒潭清煙光凝而暮山紫儼驂騑於上路訪風景於崇阿',
+      '層巒聳翠上出重霄飛閣流丹下臨無地鶴汀鳧渚窮島嶼之縈迴桂殿蘭宮即岡巒之體勢',
+      '披繡闥俯雕甍山原曠其盈視川澤紆其駭矚閭閻撲地鐘鳴鼎食之家舸艦彌津青雀黃龍之舳'
+    ],
+    ['前赤壁賦',
+      '壬戌之秋七月既望蘇子與客泛舟遊於赤壁之下清風徐來水波不興舉酒屬客誦明月之詩歌窈窕之章',
+      '少焉月出於東山之上徘徊於斗牛之間白露橫江水光接天縱一葦之所如凌萬頃之茫然',
+      '浩浩乎如馮虛御風而不知其所止飄飄乎如遺世獨立羽化而登仙',
+      '惟江上之清風與山間之明月耳得之而為聲目遇之而成色取之無禁用之不竭是造物者之無盡藏也'
+    ]
   ];
   const root = document.createElement('div');
   root.id = 'luoshen-texture';
@@ -28,8 +48,13 @@
       // Reuse a small set of glyph sizes instead of rasterising hundreds of sizes.
       const size = [11, 13, 15, 17, 19][Math.min(4, Math.floor(depth * 5))];
       column.className = `luoshen-column${i % 4 === 1 ? ' luoshen-column--cursive' : ''}`;
-      column.style.cssText = `--x:${1 + i * 7 + (noise(seed) - .5) * 3}%;--size:${size}px;--top:${-80 - noise(seed + 2) * 280}px;--duration:${(76 + (1 - depth) * 100 + noise(seed + 3) * 32).toFixed(2)}s;--delay:-${(noise(seed + 8) * 150).toFixed(2)}s;--ink:${(.28 + depth * .30).toFixed(3)};--z:${(-260 + depth * 290).toFixed(1)}px;--tilt:${((noise(seed + 5) - .5) * 5).toFixed(2)}deg;--yaw:${((noise(seed + 6) - .5) * 14).toFixed(2)}deg;`;
-      const text = passages[(i + sideIndex * 3) % passages.length] + passages[(i + 4) % passages.length].slice(0, 22);
+      column.style.cssText = `--x:${1 + i * 7 + (noise(seed) - .5) * 3}%;--size:${size}px;--top:${-80 - noise(seed + 2) * 280}px;--duration:${(76 + (1 - depth) * 100 + noise(seed + 3) * 32).toFixed(2)}s;--delay:-${(noise(seed + 8) * 150).toFixed(2)}s;--ink:${(.21 + depth * .23).toFixed(3)};--z:${(-260 + depth * 290).toFixed(1)}px;--tilt:${((noise(seed + 5) - .5) * 5).toFixed(2)}deg;--yaw:${((noise(seed + 6) - .5) * 14).toFixed(2)}deg;`;
+      // Offset the opposite bank; never splice two authors into one column.
+      const [title,...lines] = passages[(i + sideIndex * 2) % passages.length];
+      const start = (Math.floor(i / passages.length) + (title==='洛神賦' ? 3 : 0)) % lines.length;
+      const roll = lines.slice(start).concat(lines.slice(0,start)).join('');
+      const text = roll.slice(0,70);
+      column.setAttribute('data-work', title);
       const scroll = document.createElement('div');
       scroll.className = 'luoshen-scroll';
       // Identical halves make the downward loop seamless at any viewport height.
@@ -83,9 +108,14 @@
       queueBuild();
     });
   }
+  let lastWidths='';
   function layout() {
     const content = document.querySelector('.home-section .section-heading') || document.querySelector('.home-section') || document.querySelector('.about-page') || document.querySelector('#content-inner');
     const rect = content?.getBoundingClientRect();
+    // Skip lane writes on vertical scroll; a cover can still move independently.
+    const widths=[innerWidth,rect?.left,rect?.right].join('/');
+    if (widths===lastWidths) { queueBuild(); return; }
+    lastWidths=widths;
     // Entire reading column stays clear, even when it is wider or off-centre.
     sides[0].style.width = `${Math.max(0, Math.min(460, (rect?.left ?? 0) - 28))}px`;
     sides[1].style.width = `${Math.max(0, Math.min(460, innerWidth - (rect?.right ?? innerWidth) - 28))}px`;

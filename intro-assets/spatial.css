@@ -1,4 +1,4 @@
-#intro.my-intro{height:1100svh;z-index:3;background:transparent;pointer-events:none}
+#intro.my-intro{height:calc(1100svh + var(--work-scroll,0px) + var(--sky-scroll,0px));z-index:3;background:transparent;pointer-events:none}
 #intro *{letter-spacing:0}
 #intro .my-stage{pointer-events:auto;background:#f4f3ef}
 #intro .my-scene{inset:0;z-index:0;pointer-events:none}
@@ -72,11 +72,11 @@ body.my-landing-only{background:#f4f3ef!important}
 #intro .my-image-evidence img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
 #intro .my-region{position:absolute;inset:28% 25% 20% 45%;border:1px solid #997548;background:#9e784726;transform:translateY(calc(var(--step,0)*-5px));transition:transform .25s}
 #intro .my-scan{position:absolute;inset:0;border-top:1px solid #8e9f9d;transform:translateY(calc(12% + var(--step,0)*22%));transition:transform .3s}
-#intro .my-window[data-project='1'] .my-document,#intro .my-window[data-project='2'] .my-document{display:none}
-#intro .my-window[data-project='1'] .my-image-evidence,#intro .my-window[data-project='2'] .my-image-evidence{display:block}
-#intro .my-window[data-project='1'] .my-region{border-color:#587c7e;background:#829f9f28;inset:35% 10% 28% 12%}
-#intro .my-window[data-project='2'] .my-image-evidence{transform:rotateY(-9deg)}
-#intro .my-window[data-project='2'] .my-region{box-shadow:0 0 25px #aa795230;border-color:#935c45;background:#a7704238}
+#intro .my-window[data-visual='voice'] .my-document,#intro .my-window[data-visual='audit'] .my-document{display:none}
+#intro .my-window[data-visual='voice'] .my-image-evidence,#intro .my-window[data-visual='audit'] .my-image-evidence{display:block}
+#intro .my-window[data-visual='voice'] .my-region{border-color:#587c7e;background:#829f9f28;inset:35% 10% 28% 12%}
+#intro .my-window[data-visual='audit'] .my-image-evidence{transform:rotateY(-9deg)}
+#intro .my-window[data-visual='audit'] .my-region{box-shadow:0 0 25px #aa795230;border-color:#935c45;background:#a7704238}
 #intro .my-finale{inset:8% 0 20% 33%;mix-blend-mode:multiply}
 #intro .my-finale img{object-fit:contain}
 #intro .my-dock-logo{left:24%!important;top:37%!important;width:116px!important}
@@ -90,7 +90,7 @@ body.my-landing-only{background:#f4f3ef!important}
 #intro[data-stage='7'] .my-caption h1{font-size:46px;max-width:850px}
 #intro[data-stage='7'] .my-caption p{font-size:15px;margin-top:15px}
 @media(max-width:1100px){#intro .my-caption h1,#intro[data-language=en] .my-caption h1{font-size:48px}#intro .my-caption{grid-template-columns:minmax(0,1fr) 220px}#intro .my-window{height:570px;padding:28px;gap:15px 22px}#intro .my-window>strong{font-size:34px}}
-@media(max-width:700px){#intro.my-intro{height:760svh}#intro .my-caption{display:block;bottom:12%}#intro .my-caption h1,#intro[data-language=en] .my-caption h1{font-size:36px;max-width:100%}#intro .my-caption p{font-size:15px;max-width:100%}#intro .my-node-labels button span{font-size:22px}#intro .my-window{top:49%;width:calc(100% - 36px);max-width:none;height:640px;max-height:76svh;padding:22px;display:flex;gap:12px;overflow:auto}#intro .my-window>strong{font-size:30px}#intro .my-window .my-project-thesis{font-size:20px}#intro .my-window .my-project-description{font-size:14px;line-height:1.6}#intro .my-project-visual{min-height:150px;flex:1}#intro .my-project-process{flex-wrap:wrap;justify-content:start;padding-top:10px;gap:8px 12px}#intro .my-project-process li{font-size:12px;gap:8px}#intro .my-dock-logo{left:28%!important;top:29%!important;width:82px!important}#intro .my-finale{inset:13% -20% 38% 32%}#intro .my-exits{left:50%;top:50%;width:290px;gap:12px}#intro[data-stage='7'] .my-caption{bottom:9%}#intro[data-stage='7'] .my-caption h1{font-size:28px}#intro[data-stage='7'] .my-caption p{font-size:14px}}
+@media(max-width:700px){#intro.my-intro{height:calc(760svh + var(--work-scroll,0px) + var(--sky-scroll,0px))}#intro .my-caption{display:block;bottom:12%}#intro .my-caption h1,#intro[data-language=en] .my-caption h1{font-size:36px;max-width:100%}#intro .my-caption p{font-size:15px;max-width:100%}#intro .my-node-labels button span{font-size:22px}#intro .my-window{top:49%;width:calc(100% - 36px);max-width:none;height:640px;max-height:76svh;padding:22px;display:flex;gap:12px;overflow:auto}#intro .my-window>strong{font-size:30px}#intro .my-window .my-project-thesis{font-size:20px}#intro .my-window .my-project-description{font-size:14px;line-height:1.6}#intro .my-project-visual{min-height:150px;flex:1}#intro .my-project-process{flex-wrap:wrap;justify-content:start;padding-top:10px;gap:8px 12px}#intro .my-project-process li{font-size:12px;gap:8px}#intro .my-dock-logo{left:28%!important;top:29%!important;width:82px!important}#intro .my-finale{inset:13% -20% 38% 32%}#intro .my-exits{left:50%;top:50%;width:290px;gap:12px}#intro[data-stage='7'] .my-caption{bottom:9%}#intro[data-stage='7'] .my-caption h1{font-size:28px}#intro[data-stage='7'] .my-caption p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#intro.my-intro{height:100svh}#intro .my-dock-logo{display:block}#intro .my-caption{opacity:1!important}}
 /* Unframed image surfaces and a centered identity at the final destination. */
 #intro .my-stage{background:#fafaf7}

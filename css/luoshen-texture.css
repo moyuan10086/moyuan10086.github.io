@@ -1,14 +1,14 @@
 /* Self-hosted subsets: brush gyosho + occasional grass script. */
 @font-face {
   font-family: 'Moyuan Marginal Gyosho';
-  src: url('/fonts/luoshen/gyosho.woff2') format('woff2');
+  src: url('/fonts/luoshen/gyosho.woff2?v=20261212') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Moyuan Marginal Cursive';
-  src: url('/fonts/luoshen/cursive.woff2') format('woff2');
+  src: url('/fonts/luoshen/cursive.woff2?v=20261212') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -39,10 +39,10 @@
 }
 .luoshen-column {
   position: absolute;
-  left: var(--x);
+  left: calc(var(--x) - .75em);
   top: var(--top);
   width: 1.5em;
-  font-family: 'Moyuan Marginal Gyosho', 'KaiTi', 'STKaiti', 'Kaiti SC', 'FangSong', serif;
+  font-family: 'Moyuan Marginal Gyosho', 'Moyuan Marginal Cursive', 'KaiTi', 'STKaiti', 'Kaiti SC', 'FangSong', serif;
   font-size: var(--size);
   font-weight: 400;
   line-height: 1;

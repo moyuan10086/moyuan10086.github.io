@@ -84,7 +84,8 @@
     }));
 
     let stars = null;
-    let idle = null;
+    let generation = 0;
+    let mountController;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
     const exitInteraction = () => {
@@ -105,11 +106,15 @@
       if (interact) interact.hidden = true;
     };
 
-    on(hero, 'starfield-unavailable', unavailable);
+    on(hero, 'starfield-unavailable', () => start(true));
+    const terminal = document.querySelector('#security-terminal');
+    if (terminal) on(terminal, 'close', () => stars?.pause(false));
 
     if (interact && host) {
-      on(interact, 'click', () => {
-        if (!stars) return;
+      on(interact, 'click', async () => {
+        // Reduced motion keeps the page still and allows explicit exploration.
+        if (!stars && reduced.matches) await start(true, true);
+        if (!stars || signal.aborted) return;
         const active = interact.getAttribute('aria-pressed') !== 'true';
         if (!active) {
           exitInteraction();
@@ -122,11 +127,11 @@
         host.removeAttribute('aria-hidden');
         host.setAttribute('tabindex', '0');
         host.setAttribute('role', 'application');
-        host.setAttribute('aria-label', '拖拽或用方向键旋转星场，Escape 退出');
-        host.focus();
+        host.setAttribute('aria-label', '滚轮、双指或加减键缩放，拖动或方向键旋转，双击或按 0 复位，Escape 退出');
+        host.focus({preventScroll:true});
       });
-      on(host, 'keydown', e => {
-        if (e.key === 'Escape') {
+      on(hero, 'keydown', e => {
+        if (e.key === 'Escape' && hero.classList.contains('star-interacting')) {
           exitInteraction();
           interact.focus();
         }
@@ -139,33 +144,45 @@
         exitInteraction();
         if (window.__kaliDesktop) {
           window.__kaliDesktop.openDesktop();
+          if (terminal?.open) stars?.pause(true);
         }
-        stars?.pause(true);
       });
     }
 
-    const start = async () => {
-      if (signal.aborted || reduced.matches || !host) return;
+    const start = async (lite=false, manual=false) => {
+      if (signal.aborted || reduced.matches !== manual || !host) return;
+      const id=++generation;
+      mountController?.abort();
+      stars?.dispose();
+      stars=null;
+      host.hidden=false;
+      host.replaceChildren();
+      mountController=new AbortController();
+      if(interact){interact.hidden=false;interact.disabled=true;}
       try {
-        const module = await import('/js/starfield.js');
-        if (signal.aborted || reduced.matches) return;
-        stars = module.mountStarfield(host, hero, signal);
-        if (interact) interact.disabled = false;
+        const module = lite ? await import('/js/starfield-lite.js?v=20261212-flow') : await import('/js/starfield.js?v=20261212-flow');
+        if (signal.aborted || reduced.matches !== manual || id!==generation) return;
+        stars=module.mountStarfield(host,hero,mountController.signal,manual);
+        host.dataset.mode=lite?'canvas':'webgl';
+        if (interact) interact.disabled=false;
+        if (terminal?.open) stars.pause(true);
       } catch (_) {
+        if(signal.aborted || id!==generation)return;
+        if(!lite) return start(true);
         unavailable();
       }
     };
-
-    if (interact) interact.disabled = true;
-    if (!reduced.matches) idle = setTimeout(start, 350);
-    else unavailable();
+    if (!reduced.matches) start();
 
     on(reduced, 'change', () => {
       if (reduced.matches) {
+        generation++;
+        mountController?.abort();
         stars?.dispose();
         stars = null;
         host?.replaceChildren();
-        unavailable();
+        exitInteraction();
+        if (interact) interact.disabled=false;
       } else {
         if (interact) interact.hidden = false;
         start();
@@ -174,7 +191,7 @@
 
     dispose = () => {
       controller.abort();
-      clearTimeout(idle);
+      mountController?.abort();
       stars?.dispose();
       viewport?.querySelectorAll('[data-ai-clone]').forEach(e => e.remove());
       vendors?.querySelectorAll('[data-vendor-clone]').forEach(e => e.remove());

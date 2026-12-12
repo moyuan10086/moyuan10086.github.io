@@ -1,32 +1,24 @@
+import {createView, starfieldModel, tilt, fov, cameraDistance} from './starfield-model.js';
 import * as THREE from './vendor/three/three.module.min.js';
 
 // Original particle shader. A sampled spiral path is stored in a GPU texture;
 // motion and scroll displacement are calculated per vertex, without CPU updates.
 export function mountStarfield(host, hero, signal) {
   const compact = matchMedia('(max-width: 767px)').matches;
-  const renderer = new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'});
+  const canvas=document.createElement('canvas');
+  const context=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
+  if(!context)throw Error('Use the software starfield');
+  const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio,compact ? 1.25 : 1.5));
   renderer.setClearColor(0x000000,0);
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(48,1,.1,50);
+  const camera = new THREE.PerspectiveCamera(fov,1,.1,50);
   camera.position.z = 9;
-  const samples=256, data=new Float32Array(samples*4);
-  for(let i=0;i<samples;i++) {
-    const t=i/(samples-1)*Math.PI*2;
-    data[i*4]=Math.cos(t)*3.6;
-    data[i*4+1]=Math.sin(t)*1.6;
-    data[i*4+2]=Math.sin(t*2)*.6;
-    data[i*4+3]=1;
-  }
+  const {samples,data,count,seeds}=starfieldModel(compact);
   const texture = new THREE.DataTexture(data,samples,1,THREE.RGBAFormat,THREE.FloatType);
   texture.needsUpdate=true;
-  const count=compact ? 4000 : 12000;
-  const positions=new Float32Array(count*3), seeds=new Float32Array(count*4);
-  // Deterministic arrangement, stable through reloads.
-  let seed=1729;
-  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  for(let i=0;i<count;i++) for(let j=0;j<4;j++) seeds[i*4+j]=random();
+  const positions=new Float32Array(count*3);
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
   geometry.setAttribute('seed',new THREE.BufferAttribute(seeds,4));
@@ -57,32 +49,33 @@ export function mountStarfield(host, hero, signal) {
   });
   const points=new THREE.Points(geometry,material);
   points.frustumCulled=false;
-  points.rotation.z=-.3;
+  points.rotation.z=tilt;
   scene.add(points);
-  let raf=0,visible=true,paused=false,lost=false,disposed=false,drag=null,yaw=0,pitch=0,last=0,elapsed=0;
+  let raf=0,visible=true,paused=false,lost=false,disposed=false,last=0,elapsed=0;
+  const view=createView(host,hero,signal);
   const on=(node,event,fn)=>node.addEventListener(event,fn,{signal});
-  const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.position.z=camera.aspect<1 ? 15 : 9;camera.updateProjectionMatrix();};
+  const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.position.z=cameraDistance(camera.aspect);camera.updateProjectionMatrix();};
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   const animate=now=>{
     raf=0;if(disposed||!visible||document.hidden||paused||lost)return;
-    elapsed+=Math.min((now-last)/1000,.05);last=now;
+    const dt=Math.min((now-last)/1000,.08);last=now;
+    elapsed+=dt;
     uniforms.uTime.value=elapsed;
     const exploring=hero.classList.contains('star-interacting');
-    uniforms.uExplore.value+=((exploring?1:0)-uniforms.uExplore.value)*.08;
+    view.tick(dt,exploring);
+    camera.position.z=cameraDistance(camera.aspect)/view.zoom;
+    const follow=1-Math.pow(.95,60*dt);
+    uniforms.uExplore.value+=((exploring?1:0)-uniforms.uExplore.value)*(1-Math.pow(.92,60*dt));
     uniforms.uScroll.value=Math.max(0,Math.min(1,-hero.getBoundingClientRect().top/hero.offsetHeight));
-    uniforms.uPulse.value*=.95;
-    points.rotation.y+=(yaw+Math.sin(elapsed*.16)*.18-points.rotation.y)*.05;
-    points.rotation.x+=(pitch-points.rotation.x)*.05;
+    uniforms.uPulse.value*=1-follow;
+    points.rotation.y+=(view.yaw+Math.sin(elapsed*.16)*.18-points.rotation.y)*follow;
+    points.rotation.x+=(view.pitch-points.rotation.x)*follow;
     renderer.render(scene,camera);raf=requestAnimationFrame(animate);
   };
   const resume=()=>{if(!disposed&&visible&&!document.hidden&&!paused&&!lost&&!raf){last=performance.now();raf=requestAnimationFrame(animate);}};
   const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;}resume();});io.observe(hero);
   on(document,'visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else resume();});
-  on(host,'pointerdown',e=>{drag={x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
-  on(host,'pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.008;pitch+=(e.clientY-drag.y)*.008;drag={x:e.clientX,y:e.clientY};});
-  on(host,'pointerup',()=>drag=null);on(host,'pointercancel',()=>drag=null);
-  on(host,'keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();yaw+=(e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0);pitch+=(e.key==='ArrowUp'?-.15:e.key==='ArrowDown'?.15:0);});
-  on(renderer.domElement,'webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0;host.hidden=true;hero.dispatchEvent(new Event('starfield-unavailable'));});
+  on(renderer.domElement,'webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0;hero.dispatchEvent(new Event('starfield-unavailable'));});
   resume();
   return {pulse(){uniforms.uPulse.value=1;},pause(value){paused=value;if(paused){cancelAnimationFrame(raf);raf=0;}else resume();},dispose(){disposed=true;cancelAnimationFrame(raf);io.disconnect();ro.disconnect();geometry.dispose();material.dispose();texture.dispose();renderer.dispose();renderer.domElement.remove();}};
 }

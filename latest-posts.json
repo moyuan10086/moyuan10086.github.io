@@ -9,7 +9,7 @@
       "title": "为什么我们总爱把文化做成一道有标准答案的题？",
       "path": "/2026/10/01/22-culture-and-standard-answer/",
       "date": "2026-10-01",
-      "cover": "/images/ai-series/covers/22-culture-and-standard-answer-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art0",
       "category": "AI时代技术人成长系列",
       "description": "拆解街头文化测试背后的浅水区判卷权、铜门牌幻觉与八岁说明书执念：当记忆不再是用来考人的口令，而是漫长一生里提前寄来的信，文化才终于认出了你。"
     },
@@ -17,7 +17,7 @@
       "title": "当代码越来越便宜，为什么架构反而越来越贵？",
       "path": "/2026/10/01/21-ancient-coding-and-understanding-debt/",
       "date": "2026-10-01",
-      "cover": "/images/ai-series/covers/21-ancient-coding-and-understanding-debt-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art1",
       "category": "AI时代技术人成长系列",
       "description": "从“AI 写出的泔水代码也许只是人类看不懂”这个争论出发，重新拆解代码可读性、模块边界、高内聚低耦合和硬件约束：AI 可以让实现变得廉价，却无法让耦合、验证成本和物理世界一起消失。"
     },
@@ -25,7 +25,7 @@
       "title": "我们真的在领跑 AI 吗？我们的“母机”在哪里？",
       "path": "/2026/10/01/20-industrial-software-and-bottom-layer/",
       "date": "2026-10-01",
-      "cover": "/images/ai-series/covers/20-industrial-software-and-bottom-layer-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art2",
       "category": "AI时代技术人成长系列",
       "description": "从医院铅门后的核磁共振仪、Adobe 与 EDA 的“乙方错觉”，到 Blender Agent、Generative Design、World Model、GNoME、自驱实验室和 AI EDA：真正值得争夺的，也许不是国产版的上一代工业软件，而是谁先定义下一代工业母机。"
     },
@@ -33,7 +33,7 @@
       "title": "同样月入一万五，为什么敢休周末的人才是中产？",
       "path": "/2026/10/01/19-fixed-salary-and-weekend/",
       "date": "2026-10-01",
-      "cover": "/images/ai-series/covers/19-fixed-salary-and-weekend-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art3",
       "category": "AI时代技术人成长系列",
       "description": "两个“月入一万五”、大厂“60万总包”与家庭时间错配：能不能在不损失收入时暂停劳动，才是隐蔽的阶层分水岭。"
     },
@@ -41,7 +41,7 @@
       "title": "为什么“背字典学写作文”早成了笑话，背单词却成了英语第一神教？",
       "path": "/2026/09/25/18-vocabulary-and-illusion/",
       "date": "2026-09-25",
-      "cover": "/images/ai-series/covers/18-vocabulary-and-illusion-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art4",
       "category": "AI时代技术人成长系列",
       "description": "从“背新华字典的神童”到考研词汇打卡群，剖析背单词如何从一种词汇补充手段，异化成一套工业化的勤奋安慰剂。"
     },
@@ -49,7 +49,7 @@
       "title": "为什么你秒懂 LoRA，却背不出它的中文全称？",
       "path": "/2026/09/25/17-terms-and-concepts/",
       "date": "2026-09-25",
-      "cover": "/images/ai-series/covers/17-terms-and-concepts-cover.png",
+      "cover": "/images/folio/01.svg?v=1#art5",
       "category": "AI时代技术人成长系列",
       "description": "真正熟练掌握知识的人，脑子里建立的是“符号到概念”的直接映射。把“理解机制”降格为“背诵翻译”，往往是教育和面试中最容易出现的认知倒退。"
     },
@@ -57,7 +57,7 @@
       "title": "导师总让你先看五十篇论文，可为什么很多 Idea 根本不在论文里？",
       "path": "/2026/09/25/16-paper-and-idea/",
       "date": "2026-09-25",
-      "cover": "/images/ai-series/covers/16-paper-and-idea-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art0",
       "category": "AI时代技术人成长系列",
       "description": "在大模型与系统安全这样变化极快的领域，新想法往往先出现在代码和社区，最后才进入论文与综述。重新理解公众号、GitHub 与论文在科研中的分工。"
     },
@@ -65,7 +65,7 @@
       "title": "先挂个 arXiv 占坑，到底占住了什么？",
       "path": "/2026/09/25/15-arxiv-research-asset/",
       "date": "2026-09-25",
-      "cover": "/images/ai-series/covers/15-arxiv-research-asset-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art1",
       "category": "AI时代技术人成长系列",
       "description": "不要把 arXiv 当垃圾桶，也不要把它当终点线。真正值得公开的，是一份达到可复核底线、带时间戳、能够持续演进的研究记录。"
     },
@@ -73,7 +73,7 @@
       "title": "真正的动物翻译器，可能会诞生在具身智能之后",
       "path": "/2026/09/17/embodied-06-animal-translator/",
       "date": "2026-09-17",
-      "cover": "/images/ai-series/covers/embodied/06-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art2",
       "category": "具身智能系列",
       "description": "语言是身体的投影，没有相同身体就没有相同语言。过去的动物翻译器全是玩具，当具身智能学会了动物的物理世界模型，跨物种沟通才真正迎来曙光。人的形状，机器的世界。"
     },
@@ -81,7 +81,7 @@
       "title": "一只宠物项圈，会不会成为具身智能时代的数据入口？",
       "path": "/2026/09/17/embodied-05-pet-collar-data/",
       "date": "2026-09-17",
-      "cover": "/images/ai-series/covers/embodied/05-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art3",
       "category": "具身智能系列",
       "description": "千万只活蹦乱跳的猫狗每天都在完成极其复杂的四足越野和重力平衡。一只智能项圈记录的物理动力学加速度，或许是具身时代最便宜、最高频的分布式现实数据源。"
     },
@@ -89,7 +89,7 @@
       "title": "世界模型，为什么一定要是人类眼中的世界？",
       "path": "/2026/09/17/embodied-04-non-human-world-models/",
       "date": "2026-09-17",
-      "cover": "/images/ai-series/covers/embodied/04-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art4",
       "category": "具身智能系列",
       "description": "人类的眼睛从来不是世界的客观全貌。超声波、红外、触觉与电磁感应，生物界早就证明每个物种都活在自己的环境界（Umwelt）里。机器的世界模型，不必向人类认知屈服。"
     },
@@ -97,7 +97,7 @@
       "title": "数据很多，不等于数据能用——谁来给物理世界“炼油”？",
       "path": "/2026/09/17/embodied-03-physical-refining/",
       "date": "2026-09-17",
-      "cover": "/images/ai-series/covers/embodied/03-cover.png",
+      "cover": "/images/folio/02.svg?v=1#art5",
       "category": "具身智能系列",
       "description": "人类上传互联网的内容早就被大脑完成了第一次清洗，而物理世界的原始传感器数据，更像未脱硫的重质原油。未来的具身独角兽，很可能诞生在物理数据炼油厂。"
     }

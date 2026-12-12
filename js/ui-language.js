@@ -1,7 +1,9 @@
 (() => {
   if(window.MoyuanI18n)return;
   const entries = {
-    '序章':'Prologue',
+    '序章':'Prologue','搜索':'Search','发表于':'Published','更新于':'Updated',
+    '网络安全、密码学与 AI 工程笔记。':'Notes on security, cryptography and AI engineering.',
+    'AI时代技术人成长系列':'Engineering in the AI era',
     '首页':'Home','分类':'Categories','归档':'Archives','文章':'Writing','图库':'Gallery','精选画廊':'Curated gallery','随机次元':'Random art','游戏':'Games','小游戏':'Games','音乐':'Music','关于':'About','友链':'Friends','关于我':'About me','标签':'Tags','公告':'Notice','最新文章':'Recent posts','网站信息':'Site info',
     '✦ 探索星场':'✦ Explore stars','✕ 退出星场':'✕ Exit stars','打开终端':'Open terminal','关闭终端':'Close terminal','首页互动':'Home interactions','你好，我是墨鵷':"Hi, I'm Moyuan",'记录 · 探索 · 构建':'Record · Explore · Build','在代码与世界之间，':'Between code and the world,','保持好奇，持续生长。':'stay curious, and keep growing.','保持好奇，认真构建。':'stay curious and build with care.','LLM Systems · AI 安全 · Agent 工程':'LLM Systems · AI Safety · Agent Engineering','网络安全 · 密码学 · CTF · AI':'Cybersecurity · Cryptography · CTF · AI','阅读文章':'Read writing','查看项目':'View projects','墨鵷 · 保持好奇，认真生活':'Moyuan · Stay curious. Live fully.','技术、思考，和一点二次元。':'Code, ideas, and a little anime.','保持好奇，验证假设。':'Stay curious. Test your assumptions.','输入 help 查看命令，试试 cat flag。':'Type help for commands. Try cat flag.','执行 ↵':'Run ↵','终端命令':'Terminal command','浏览器模拟终端 · ↑↓ 历史 · Tab 补全 · Esc 关闭':'Browser shell · ↑↓ History · Tab Complete · Esc Close',
     '把思考，写下来。':'Ideas, put into words.','关于技术，也关于技术之外的世界。':'On technology, and the world beyond it.','阅读全文':'Read essay','查看完整归档':'Browse the archive','按时间阅读':'Read chronologically','让想法，发生。':'Bring ideas to life.','更多关于我':'More about me','与 AI，一起探索。':'Explore with AI.','从代码、推理到长文阅读，认识模型背后的不同探索。':'Explore different approaches to code, reasoning, and long-form reading.','社区同人 · 点击查看':'Fan art · Select to explore','暂时离开主线。':'Take a little detour.','这里也收藏旋律、像素和不期而遇。':'A collection of melodies, pixels, and happy discoveries.','音乐馆':'Music room','游戏室':'Arcade','光影集':'Visual archive','摄影：':'Photography:','给认真构建的日子，加一点可爱。':'A little playfulness for days spent building.','鲸鱼娘档案馆 ↗':'Whale-chan archive ↗','AI Girls 素材集 ↗':'AI Girls collection ↗','程序员历史上的今天':'Today in computing history','月份':'Month','日期':'Day','查询':'Search','今天':'Today','展开后加载历史事件。':'Expand to load historical events.','每天留一眼世界':'A daily window on the world','展开后加载今日热点。':'Expand to load today’s news.','阅读今日热点':'Read today’s news','小站公告':'Site notes','欢迎来到墨鵷的小站。这里记录技术实践，也留一点空间给音乐、游戏和日常的好奇心。':'Welcome to my corner of the web: a record of technical work, with room for music, games, and everyday curiosity.','认真生活，保持好奇。':'Live fully. Stay curious.','EDITORIAL NOTE / 片尾摘录':'EDITORIAL NOTE / Closing thoughts','我以为这是我经历的最艰难时候，多年以后才发现，这仅仅是开始。':'I thought this was the hardest time of my life. Years later, I realized it was only the beginning.','不要怕，坚持下去，坚持到最后的胜利。':'Do not be afraid. Keep going, all the way to the finish.',
@@ -65,16 +67,45 @@
     '阅读文章':'Read essays',
     '按时间阅读':'Browse by date',
     '探索星场':'Explore the starfield',
+    '退出星场':'Exit starfield',
+    '滚轮、双指或加减键缩放，拖动或方向键旋转，双击或按 0 复位，Escape 退出':'Zoom with the wheel, pinch, or + and −. Drag or use arrow keys to rotate. Double-click or press 0 to reset. Escape to exit.',
     '✦ 探索星场':'✦ Explore the starfield'
   });
   let sourceTitle=document.title,renderedTitle=document.title,hasTranslated=false;
+  // Keep a clause together when it fits. A wbr adds a word boundary
+  // without changing the title people copy, search or translate.
+  let words;
+  function phraseTitles(){
+    if(language!=='zh')return;
+    for(const el of document.querySelectorAll('#recent-posts .article-title, #post-info .post-title, .writing-copy h3 a')){
+      if(el.childElementCount || el.hasAttribute('data-phrases'))continue;
+      const title=el.textContent;
+      if(!/[\u3400-\u9fff]/.test(title))continue;
+      if(!/[，。：？！].{4}/.test(title) && title.length>10 && Intl.Segmenter){
+        words ??= new Intl.Segmenter('zh',{granularity:'word'});
+        const nodes=[];
+        for(const part of words.segment(title)){
+          if(part.index && part.isWordLike)nodes.push(document.createElement('wbr'));
+          nodes.push(part.segment);
+        }
+        el.replaceChildren(...nodes);
+      }
+      el.setAttribute('data-phrases','');
+    }
+  }
   function apply(){
     observer.disconnect();
     document.documentElement.dataset.uiLang=language;document.documentElement.lang=language==='en'?'en':'zh-CN';
+    // Prologue copy and controls are updated by the scene renderer.
+    if(document.querySelector('#intro.my-intro'))return;
     let button=document.querySelector('#ui-language-toggle');
     if(!button&&document.querySelector('#nav')){button=document.createElement('button');button.id='ui-language-toggle';button.type='button';document.querySelector('#nav').append(button);button.onclick=()=>setLanguage(language==='zh'?'en':'zh');}
-    if(button){button.textContent=language==='zh'?'EN':'中文';button.setAttribute('aria-label',language==='zh'?'Switch to English':'切换为中文');}
-    if(language==='zh'&&!hasTranslated)return;
+    if(button){button.textContent=language==='zh'?'EN':'CN';button.setAttribute('aria-label',language==='zh'?'Switch to English':'切换为中文');}
+    if(language==='zh'&&!hasTranslated)return phraseTitles();
+    if(language==='en')for(const el of document.querySelectorAll('[data-phrases]')){
+      if(el.querySelector('wbr'))el.textContent=el.textContent;
+      el.removeAttribute('data-phrases');
+    }
     if(document.title!==renderedTitle)sourceTitle=document.title;
     const parts=sourceTitle.split(' | ');
     renderedTitle=language==='en'?[english(parts[0]),...parts.slice(1)].join(' | '):sourceTitle;
@@ -95,6 +126,7 @@
       for(const key of ['placeholder','aria-label','title']){if(!el.hasAttribute(key))continue;const now=el.getAttribute(key),item=old[key];const source=item&&now===item.rendered?item.source:now;const output=language==='en'?english(source):source;old[key]={source,rendered:output};if(now!==output)el.setAttribute(key,output);}
       attributes.set(el,old);
     });
+    phraseTitles();
     hasTranslated=language==='en';
     if(language==='en'){
       observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
@@ -106,4 +138,13 @@
   window.MoyuanI18n={t:text=>language==='en'?english(text):text,get language(){return language;},setLanguage,refresh:apply};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
   document.addEventListener('pjax:complete',apply);
+  function markCurrentPage(){
+    const current=location.pathname.replace(/index\.html$/, '').replace(/\/page\/\d+\/$/,'/');
+    document.querySelectorAll('#nav a.site-page[href]').forEach(link=>{
+      if(link.pathname===current && link.origin===location.origin)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  markCurrentPage();
+  document.addEventListener('pjax:complete',markCurrentPage);
 })();

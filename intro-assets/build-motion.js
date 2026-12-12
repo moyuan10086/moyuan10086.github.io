@@ -1,4 +1,4 @@
-import {copy} from './story-state.js';
+import {copy} from './story-state.js?v=20261212-studio';
 const clamp = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
 const smooth = value => { const n = clamp(value); return n * n * (3 - 2 * n); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -55,7 +55,8 @@ export function updateBuild(root, progress, language = 'zh') {
   if (nodes.language !== language) {
     nodes.bilingual.forEach(element => setText(element, english ? element.dataset.ben : element.dataset.bzh));
     nodes.layers.forEach((layer, index) => {
-      const words=copy[language].stages[index===2?8:7];
+      const words=[...copy[language].stages[index===2?8:7]];
+      if(index===1)words[1]=english?'My experiment log':'实验手记';
       layer.querySelectorAll('.my-build-heading > small,.my-build-heading > h2,.my-build-heading > p').forEach((element, i)=>setText(element,words[i]));
     });
     nodes.images.forEach(element => element.alt = english ? element.dataset.altEn : element.dataset.altZh);
@@ -71,7 +72,7 @@ export function updateBuild(root, progress, language = 'zh') {
     layer.style.pointerEvents = enabled ? 'auto' : 'none';
     layer.setAttribute('aria-hidden', String(!enabled));
     layer.querySelectorAll('a').forEach(anchor => {
-      const ready = enabled && state.locals[index] > .72;
+      const ready = enabled && state.locals[index] > .55;
       anchor.tabIndex = ready ? 0 : -1;
       anchor.style.opacity = String(ready ? 1 : 0);
       anchor.style.pointerEvents = ready ? 'auto' : 'none';

@@ -1,4 +1,5 @@
-import {createCueTracker,sceneMusicLevel,sceneTrack} from './sound-state.js';
+import {createCueTracker,sceneMusicLevel,sceneTrack,fadeVolume} from './sound-state.js?v=20261212-studio';
+import {projectTimeline} from './story-state.js?v=20261212-studio';
 
 const intro = document.querySelector('#intro');
 const button = document.querySelector('#my-sound-toggle');
@@ -11,8 +12,8 @@ if (intro && button && !window.__moyuanIntroSound) {
   const melodySwitch = document.querySelector('#my-sound-melody');
   const catalog = {
     jiangnan:{zh:'烟雨江南',en:'Mist Over Jiangnan',level:1,url:'https://pixabay.com/music/rnb-烟雨江南-mist-over-jiangnan-428654/'},
-    xiaoshan:{zh:'空山箫语',en:'Whisper of Empty Mountains',level:.72,url:'https://pixabay.com/music/beats-空山箫语-whisper-of-empty-mountains-428655/'},
-    guqin:{zh:'琴语晨思',en:'Guqin Reflection',level:.62,url:'https://pixabay.com/music/beautiful-plays-track-3-guqin-reflection-琴语晨思-420783/'}
+    xiaoshan:{zh:'空山箫语',en:'Whisper of Empty Mountains',entry:1.25,level:.72,url:'https://pixabay.com/music/beats-空山箫语-whisper-of-empty-mountains-428655/'},
+    guqin:{zh:'琴语晨思',en:'Guqin Reflection',entry:5.9,level:.62,url:'https://pixabay.com/music/beautiful-plays-track-3-guqin-reflection-琴语晨思-420783/'}
   };
   const player = document.querySelector('.my-sound-player');
   const panel = document.querySelector('#my-sound-panel');
@@ -22,33 +23,38 @@ if (intro && button && !window.__moyuanIntroSound) {
   let ctx, master, noiseBuffer, suspendTimer;
   let enabled = true, waiting = false, failed = false, request = 0;
   let userVolume = .25, duckTimer, mixFrame = 0, duck = 1, mixTarget = '', uiKey = '';
-  let transitionUntil = 0, ambientFailed = false;
+  let transitionUntil = 0, ambientFailed = false, loadingTrack = null;
+  const started = new Set();
   let lastGesture = -Infinity;
-  const voices = new Set(), cues = createCueTracker();
+  const voices = new Set(), cues = createCueTracker(projectTimeline(JSON.parse(intro.querySelector('#my-project-window').dataset.projects).length));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const progress = () => Number(intro.dataset.progress || 0);
   const active = () => enabled && (!bgm.paused || !ambient.paused) && !document.hidden && ctx?.state === 'running';
   const words = {
-    zh: ['点击播放', '暂停音乐', '播放音乐', '重试播放', '正在载入', '音乐与音量', '音量', '背景音乐', '已调整响度与编码'],
-    en: ['Tap to play', 'Pause music', 'Play music', 'Retry music', 'Loading', 'Music & volume', 'Volume', 'BACKGROUND MUSIC', 'Loudness adjusted; re-encoded']
+    zh: ['播放音乐', '暂停音乐', '播放音乐', '重试播放', '正在载入', '音乐与音量', '音量', '背景音乐', '已调整响度与编码'],
+    en: ['Play music', 'Pause music', 'Play music', 'Retry music', 'Loading', 'Music & volume', 'Volume', 'BACKGROUND MUSIC', 'Loudness adjusted; re-encoded']
   };
   function syncUI() {
     const w = words[intro.dataset.language === 'en' ? 'en' : 'zh'];
     const playing = enabled && ((!bgm.paused && bgm.readyState >= 3) || (!melodySwitch.checked && !ambient.paused && ambient.readyState>=3));
     const key=[intro.dataset.language,playing,failed,waiting,enabled,userVolume,bgm.dataset.track,melodySwitch.checked,ambientFailed].join('|');
     if(key===uiKey)return;uiKey=key;
-    // The control reflects the visitor's sound preference. A blocked autoplay
-    // remains enabled and needs no separate opt-in; animation reflects actual playback.
-    const label = failed ? w[3] : enabled ? w[1] : w[2];
-    button.querySelector('.my-sound-action').textContent = label;
+    const label = failed ? w[3] : !enabled ? w[2] : waiting ? w[0] : playing ? w[1] : w[4];
+    const inviting=!failed && !playing && (!enabled || waiting);
+    button.querySelector('.my-sound-action').textContent = inviting?'听澜':label;
+    button.classList.toggle('is-invitation',inviting);
     button.setAttribute('aria-label', label);
-    button.setAttribute('aria-pressed', String(enabled));
+    button.setAttribute('aria-pressed', String(playing));
     button.dataset.state = failed ? 'error' : waiting ? 'waiting' : !enabled ? 'off' : playing ? 'on' : 'loading';
     player.classList.toggle('is-playing',playing);
     details.setAttribute('aria-label',w[5]);
     volume.setAttribute('aria-label',w[6]);
     player.querySelector('[data-volume-label]').textContent = w[6];
-    player.querySelector('[data-music-label]').textContent = w[7];
+    const english=intro.dataset.language==='en';
+    const trackLabel=english ? {jiangnan:'Jiangnan',xiaoshan:'Xiaoshan',guqin:'Guqin'}[bgm.dataset.track] : catalog[bgm.dataset.track].zh;
+    player.querySelector('[data-music-label]').textContent = playing
+      ? (melodySwitch.checked ? trackLabel : (english?'Stream':'溪流'))
+      : (english?'Music':w[7]);
     player.querySelector('[data-music-modified]').textContent = intro.dataset.language === 'en' ? 'AI-generated music' : 'AI 生成音乐';
     player.querySelector('[data-effects-label]').textContent = intro.dataset.language === 'en' ? 'Interaction sounds' : '动作音效';
     player.querySelector('[data-mix-label]').textContent = intro.dataset.language === 'en' ? 'SOUNDS OF THE PROLOGUE' : '序章 · 随景而声';
@@ -59,6 +65,8 @@ if (intro && button && !window.__moyuanIntroSound) {
     player.classList.toggle('is-muted',userVolume===0);
   }
   function mix(duration = 700) {
+    // Keep the outgoing track audible until its replacement can play.
+    if(loadingTrack && duration!==0)return;
     const target = userVolume * sceneMusicLevel(progress()) * duck * catalog[bgm.dataset.track].level;
     const all=[...tracks,ambient];
     const targets=all.map(a=>a===ambient?(ambientSwitch.checked?userVolume*.3:0):a===bgm&&melodySwitch.checked?target:0);
@@ -67,11 +75,13 @@ if (intro && button && !window.__moyuanIntroSound) {
     mixTarget=key;
     cancelAnimationFrame(mixFrame);
     if (!enabled || document.hidden || duration===0) {all.forEach((a,i)=>a.volume=targets[i]);tracks.forEach(a=>{if(a!==bgm||!melodySwitch.checked)a.pause();});return;}
-    duration=Math.max(duration,transitionUntil-performance.now());
+    const remaining=transitionUntil-performance.now();
+    const crossfade=remaining>0 && duration!==0;
+    if(crossfade)duration=remaining;
     const from=all.map(a=>a.volume), start=performance.now();
     const step=now=>{
-      const t=Math.min(1,(now-start)/duration), smooth=t*t*(3-2*t);
-      all.forEach((a,i)=>a.volume=Math.max(0,Math.min(1,from[i]+(targets[i]-from[i])*smooth)));
+      const t=Math.min(1,(now-start)/duration);
+      all.forEach((a,i)=>a.volume=fadeVolume(from[i],targets[i],t,crossfade && a!==ambient));
       if(t<1)mixFrame=requestAnimationFrame(step);
       else tracks.forEach(a=>{if(a!==bgm||!melodySwitch.checked)a.pause();});
     };
@@ -82,8 +92,12 @@ if (intro && button && !window.__moyuanIntroSound) {
     if(next===bgm.dataset.track)return;
     bgm=tracks.find(a=>a.dataset.track===next);
     player.dataset.track=next;mixTarget='';
-    transitionUntil=enabled&&!waiting&&!document.hidden?performance.now()+2400:0;
-    if(enabled&&!waiting&&!document.hidden)resume();else mix(0);
+    transitionUntil=0;
+    if(enabled&&!waiting&&!document.hidden&&melodySwitch.checked){
+      cancelAnimationFrame(mixFrame);
+      loadingTrack=bgm;
+      resume();
+    }else mix(0);
     syncUI();
   }
   function envelope(destination, at, duration, level, attack = .025) {
@@ -115,17 +129,10 @@ if (intro && button && !window.__moyuanIntroSound) {
     const gain = envelope(master, at, duration, level, .045);
     source.connect(filter).connect(gain); track(source, [filter, gain], at, duration);
   }
-  function visual(kind, point) {
+  function visual(kind) {
     if (reduced.matches) return;
     const target = kind === 'shutter' ? intro.querySelector('.my-project-visual') : null;
     if (target) target.animate([{filter:'brightness(1)'},{filter:'brightness(1.18)',offset:.12},{filter:'brightness(1)'}],{duration:330});
-    if (point) {
-      const ring = document.createElement('i'); ring.className = 'my-ink-touch';
-      ring.style.left = `${point.x}px`; ring.style.top = `${point.y}px`;
-      intro.querySelector('.my-stage').append(ring);
-      const animation = ring.animate([{opacity:.42,transform:'translate(-50%,-50%) scale(.12)'},{opacity:0,transform:'translate(-50%,-50%) scale(1)'}],{duration:1000,easing:'ease-out'});
-      animation.onfinish = () => ring.remove();
-    }
   }
   function play(kind) {
     visual(kind);
@@ -139,6 +146,8 @@ if (intro && button && !window.__moyuanIntroSound) {
     }, kind==='phoenix' ? 1600 : kind==='grow' ? 700 : 420);
     if (kind === 'drop') {
       note(1040,.24,.10,0,480); note(540,.7,.035,.07,390);
+    } else if (kind === 'glass') {
+      note(880,1.25,.031);note(1321,.85,.012,.018);
     } else if (kind === 'brush') {
       rustle(.65,.16,1800,0,480); rustle(.26,.065,3400,.16,1200);
     } else if (kind === 'grow') {
@@ -188,39 +197,50 @@ if (intro && button && !window.__moyuanIntroSound) {
     try {
       const selected=bgm;
       const requests=[];
-      if(melodySwitch.checked)requests.push(selected.play());
+      if(melodySwitch.checked){
+        // Start before the first sustained phrase. Resuming keeps the playhead.
+        const entry=catalog[selected.dataset.track].entry;
+        if(entry&&!started.has(selected))selected.currentTime=entry;
+        requests.push(selected.play().then(()=>started.add(selected)));
+      }
       if(ambientSwitch.checked)requests.push(ambient.play().then(()=>{ambientFailed=false;},error=>{
         ambientFailed=true;if(!melodySwitch.checked)throw error;
       }));
       await Promise.all(requests);
       if (current !== request || !enabled || document.hidden) return;
       waiting = false; failed = false;
-      mixTarget='';mix(transitionUntil>performance.now()?2400:900);
+      if(loadingTrack===selected){
+        loadingTrack=null;
+        transitionUntil=performance.now()+2400;
+      }
+      mixTarget='';mix(900);
     } catch (error) {
       if (current !== request || !enabled) return;
+      loadingTrack=null;
       waiting = error.name === 'NotAllowedError';
       failed = !waiting && error.name !== 'AbortError';
     }
     syncUI();
   }
   function pause() {
-    ++request;transitionUntil=0;tracks.forEach(a=>a.pause());ambient.pause();clearTimeout(suspendTimer); clearTimeout(duckTimer); duck=1;mix(0);
+    ++request;loadingTrack=null;transitionUntil=0;tracks.forEach(a=>a.pause());ambient.pause();clearTimeout(suspendTimer); clearTimeout(duckTimer); duck=1;mix(0);
     if (!ctx) return;
     master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0,ctx.currentTime,.055);
     suspendTimer = setTimeout(() => {if (!enabled || document.hidden) {stopVoices();ctx.suspend().catch(()=>{});}},300);
   }
   button.addEventListener('click',() => {
-    if (enabled && !failed) {enabled=false;pause();}
+    if (enabled && !failed && !waiting) {enabled=false;pause();}
     else {enabled=true;unlockEffects();resume();}
     cues.reset(progress()); syncUI();
   });
   function update() {
     const p = progress(), cue = cues.update(p,performance.now());
     selectTrack();
-    mix();
+    if(!waiting && (!bgm.paused || !ambient.paused))mix();
     if (cue) play(cue);
     syncUI();
   }
+  window.addEventListener('moyuan:ink-impact',()=>play('drop'));
   window.addEventListener('moyuan:intro-progress',update);
   window.addEventListener('moyuan:replay',() => cues.replay());
   document.addEventListener('visibilitychange',() => {
@@ -241,8 +261,15 @@ if (intro && button && !window.__moyuanIntroSound) {
   document.addEventListener('click',event=>{if(!player.contains(event.target)){panel.hidden=true;details.setAttribute('aria-expanded','false');}});
   player.addEventListener('keydown',event=>{if(event.key==='Escape'){panel.hidden=true;details.setAttribute('aria-expanded','false');details.focus();}});
   volume.addEventListener('input',()=>{
+    const previousVolume=userVolume;
     userVolume=Number(volume.value)/100;
-    mix(0);
+    if(loadingTrack || transitionUntil>performance.now()){
+      mixTarget='';
+      for(const audio of [...tracks,ambient]){
+        audio.volume=previousVolume ? Math.min(1,audio.volume*userVolume/previousVolume) : 0;
+      }
+      mix(80);
+    }else mix(0);
     player.querySelector('output').textContent=volume.value+'%';
     if(active())master.gain.setTargetAtTime(effects.checked ? .55*userVolume/.65 : 0,ctx.currentTime,.08);
     syncUI();
@@ -255,6 +282,7 @@ if (intro && button && !window.__moyuanIntroSound) {
   for(const toggle of [melodySwitch,ambientSwitch])toggle.addEventListener('change',()=>{
     // At least one sound layer stays selected; the main button pauses both.
     if(!melodySwitch.checked&&!ambientSwitch.checked){(toggle===melodySwitch?ambientSwitch:melodySwitch).checked=true;}
+    if(!melodySwitch.checked)loadingTrack=null;
     if(!ambientSwitch.checked)ambient.pause();
     mixTarget='';mix();if(enabled)resume();syncUI();
   });
@@ -265,7 +293,7 @@ if (intro && button && !window.__moyuanIntroSound) {
   }
   intro.addEventListener('pointerdown',event => {
     if (event.button!==0 || event.target.closest('a,button,input') || performance.now()-lastGesture<900) return;
-    lastGesture = performance.now(); visual('drop',{x:event.clientX,y:event.clientY});
+    lastGesture = performance.now();
     if (active()) play(progress()<.37?'drop':'brush');
   });
   intro.addEventListener('click',event => {
@@ -274,6 +302,6 @@ if (intro && button && !window.__moyuanIntroSound) {
     else if (event.target.closest('#my-language,.my-exits a')) play('brush');
   });
   [...tracks,ambient].forEach(a=>{a.volume=0;a.loop=true;});
-  player.dataset.track=bgm.dataset.track;mix(0);bgm.autoplay=true;
+  player.dataset.track=bgm.dataset.track;
   cues.reset(progress()); syncUI(); resume();
 }

@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-// Decorative paper-plane flock, adapted from the reviewed flock motion.
+// Decorative petal flock, adapted from the reviewed flock motion.
 // Keep the controller outside the PJAX container and reuse it after navigation.
 if (window.__moyuanInkBirds) { window.__moyuanInkBirds.refresh(); return; }
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,10 +21,11 @@ function disabled() { return !eligible() || motion.matches || !!document.querySe
 
 const reduced=false,TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
-const flockCount=()=>innerWidth<600?240:innerWidth<1000?500:800;
+// Leave air between the petals. Bound CPU work even on ultra-wide screens.
+const flockCount=()=>Math.round(clamp(innerWidth*.22,160,460));
 let count=flockCount(),speed=6,W=0,H=0,dpr=1,birds=[],route=[],routeLength=1,baseLength=1,sceneAmount=0,nextAuto=3,nextWander=5,scenicY=0,scenicHeight=80,clock=0,last=0,raf=0,hidden=document.hidden,protectedRects=[],fullyCovered=false,articleBounds,formation=null,nextMotif=0,lastTrigger=-20,scrollMark=0,scrollTimer,resizeTimer;
 const INTERACTION_RADIUS=150,NOISE=.65;
-const MASK_CELL=64,FIXED_STEP=1/30;
+const MASK_CELL=64,FIXED_STEP=1/24;
 let maskGrid=new Map(),layoutScroll=scrollY,accumulator=0,renderBlend=1,scrollActiveUntil=0,scrollingFrame=false,lastRender=0;
 function indexMasks(){
   maskGrid=new Map();
@@ -57,7 +58,7 @@ const naturalOrder=[5,6,0,7,8,9],poeticOrder=[1,2,3,4];let autoRound=0;
 function curve(points,t){const n=points.length,f=((t%1+1)%1)*n,i=Math.floor(f),u=f-i,p0=points[(i-1+n)%n],p1=points[i],p2=points[(i+1)%n],p3=points[(i+2)%n];const axis=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*u+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*u*u+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*u*u*u);return {x:axis('x'),y:axis('y')};}
 function spaces(){
   const perfStart=perfEnabled?performance.now():0;
-  const content=document.querySelector('#post #article-container, .about-page, .home-shell, #article-container, #content-inner');
+  const content=document.querySelector('.home-section .section-heading') || document.querySelector('#post #article-container, .about-page, #article-container, #content-inner');
   const r=content?content.getBoundingClientRect():{left:W*.18,right:W*.82};
   articleBounds={left:clamp(r.left,24,W*.45),right:clamp(r.right,W*.55,W-24)};
   const selector='#page-header,#nav,#sidebar,#aside-content,#rightside,#footer,.home-hero-fullscreen,.hero-art,#mini-music,dialog,[role="dialog"],h1,h2,h3,h4,p,li,dt,dd,summary,blockquote,pre,table,img,video,iframe,button,input,select,textarea,.post-meta,.chapter,.eyebrow,.pagination,.gallery-item';
@@ -96,13 +97,27 @@ function flowPoint(b,u,amount,phaseDelta=0){const a=along(u),side=Math.min(artic
 if(b.wander){const age=(clock-b.wander.start)/b.wander.duration;if(age>=1)b.wander=null;else{const e=Math.sin(clamp(age,0,1)*Math.PI)**2,drift=Math.min(65,Math.max(20,side*.34))*e,phase=b.seed+age*TAU*1.4;x+=a.nx*drift+Math.sin(phase)*drift*.35;y+=a.ny*drift+Math.cos(phase)*drift*.45;}}
 const free={x:W*.5+(x-W*.5)/FOCUS_SCALE,y:H*.5+(y-H*.5)/FOCUS_SCALE};if(formation&&b.shapeId===formation.id){const shape=shapePoint(b,b.shapeU+phaseDelta);if(b.social&&clock>b.social.start&&clock<b.social.start+b.social.duration){const t=(clock-b.social.start)/b.social.duration,e=Math.sin(t*Math.PI)**2,a=t*TAU+b.social.phase;shape.x+=Math.cos(a)*18*e*b.social.side;shape.y+=Math.sin(a)*13*e*b.social.side;}return {x:mix(free.x,shape.x,amount),y:mix(free.y,shape.y,amount)};}return free;}
 function create(){birds=Array.from({length:count},(_,index)=>{const q=Math.random(),u=q+.075*Math.sin(q*TAU)+.18,profile=Math.random(),role=profile<.12?'tail':profile<.24?'front':'body',baseSpeed=role==='tail'?3+Math.random():role==='front'?6.5+Math.random()*1.5:4.5+Math.random()*2,isOutlier=Math.random()<.045,depthClass=Math.random(),baseZ=depthClass<.75?280+Math.random()*220:depthClass<.95?130+Math.random()*150:35+Math.random()*95;const b={index,u,role,baseSpeed,speed:baseSpeed,targetSpeed:baseSpeed,baseZ,z:baseZ,targetZ:baseZ,bank:0,isOutlier,seed:Math.random()*TAU,band:isOutlier?(Math.random()<.5?-1:1)*(.65+Math.random()*.35):Math.random()<.38?Math.random()*2-1:(Math.random()+Math.random()-1)*1.05,x:0,y:0,vx:0,vy:0,size:1+Math.random()*.5,phase:Math.random()*TAU,angle:0,alpha:.25+Math.random()*.4};const p=flowPoint(b,u,sceneAmount),a=along(u);b.x=p.x;b.y=p.y;b.angle=Math.atan2(-a.nx,a.ny);b.vx=Math.cos(b.angle)*b.speed*60;b.vy=Math.sin(b.angle)*b.speed*60;return b;});}
-function trigger(force=false,review=false){if(!force&&(reduced||formation||clock-lastTrigger<11||Math.abs(scrollY-scrollMark)<270))return;formation={id:clock+Math.random()*.001,kind:nextMotif,side:nextMotif%2?'left':'right',start:clock,hold:30,length:1};const contour=Array.from({length:129},(_,i)=>shapePoint({band:0,index:formation.kind===3?i:1},i/128));for(let i=1;i<contour.length;i++)formation.length+=Math.hypot(contour[i].x-contour[i-1].x,contour[i].y-contour[i-1].y);if(formation.kind===3)formation.length=360/FOCUS_SCALE;
+function trigger(force=false,review=false){if(!force&&(reduced||formation||clock-lastTrigger<11||Math.abs(scrollY-scrollMark)<270))return;formation={id:clock+Math.random()*.001,kind:nextMotif,side:nextMotif%2?'left':'right',start:clock,hold:9,length:1};const contour=Array.from({length:129},(_,i)=>shapePoint({band:0,index:formation.kind===3?i:1},i/128));for(let i=1;i<contour.length;i++)formation.length+=Math.hypot(contour[i].x-contour[i-1].x,contour[i].y-contour[i-1].y);if(formation.kind===3)formation.length=360/FOCUS_SCALE;
 const ranked=birds.map(b=>{let distance=Infinity,phase=0;for(let i=0;i<contour.length;i+=4){const d=(contour[i].x-b.x)**2+(contour[i].y-b.y)**2;if(d<distance){distance=d;phase=i/128;}}return {b,phase,distance:distance+(b.isOutlier?8000:0)};}).sort((a,b)=>a.distance-b.distance).slice(0,Math.round(count*.65)).sort((a,b)=>a.phase-b.phase);
 // Neighbouring lanes share an arc-length estimate instead of resampling per bird.
 const laneLengths=new Map();ranked.forEach(({b},i)=>{b.shapeId=formation.id;b.shapeU=i/ranked.length;b.shapeReleased=false;b.trackError=0;b.social=null;const key=formation.kind===3?b.index%48:Math.round(b.band*6);if(!laneLengths.has(key)){let length=0,previous=shapePoint(b,0);for(let j=1;j<=48;j++){const p=shapePoint(b,j/48);length+=Math.hypot(p.x-previous.x,p.y-previous.y);previous=p;}laneLengths.set(key,Math.max(35,length));}b.shapeLength=laneLengths.get(key);});
 for(let i=0;i<12&&ranked.length>30;i++){const j=Math.floor(Math.random()*(ranked.length-2)),start=clock+9+Math.random()*16,duration=4+Math.random()*3,phase=Math.random()*TAU;ranked[j].b.social={start,duration,phase,side:1};ranked[j+1].b.social={start,duration,phase,side:-1};}
-nextMotif=(nextMotif+1)%names.length;lastTrigger=clock;nextAuto=clock+44;scrollMark=scrollY;markMotif(formation.kind);sceneLabel.textContent=names[formation.kind]+' · 聚拢';status.textContent='鸟群逐渐汇成'+names[formation.kind]+'，停留约半分钟后再迁徙。';if(reduced){sceneAmount=1;for(const b of birds){const p=flowPoint(b,b.u,1);b.x=p.x;b.y=p.y;}draw();}}
-function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);spaces();for(const b of birds){const p=flowPoint(b,b.u,0);b.x=p.x;b.y=p.y;}draw();}
+nextMotif=(nextMotif+1)%names.length;lastTrigger=clock;nextAuto=clock+26;scrollMark=scrollY;markMotif(formation.kind);sceneLabel.textContent=names[formation.kind]+' · 聚拢';status.textContent='鸟群逐渐汇成'+names[formation.kind]+'，短暂停留后再迁徙。';if(reduced){sceneAmount=1;for(const b of birds){const p=flowPoint(b,b.u,1);b.x=p.x;b.y=p.y;}draw();}}
+// A context restore loses the DPR transform. Clear in physical pixels
+// and derive the scale from the rounded backing store on every frame.
+function clearCanvas(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(W && H)ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+}
+function resize(){
+  W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);
+  dpr=Math.min(devicePixelRatio||1,1.25);
+  const width=Math.round(W*dpr),height=Math.round(H*dpr);
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
+  clearCanvas();spaces();
+}
 function step(dt){
 if(scrollingFrame){
   clock+=dt;wind.energy*=Math.exp(-dt*3);
@@ -126,14 +141,14 @@ const LIGHT_STROKES=Array.from({length:8},(_,i)=>{const d=i/7;return 'rgb('+Math
 let orderedBirds=[],drawTick=0;
 function draw(){
   const perfStart=perfEnabled?performance.now():0;
-  ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+  clearCanvas();ctx.lineCap='round';ctx.lineJoin='round';
   if(orderedBirds.length!==birds.length||(drawTick++&1)===0){
     orderedBirds=birds.slice().sort((a,b)=>b.z-a.z||a.index-b.index);
   }
-  const darkFill='rgb(130,87,107)',lightFill='rgb(255,246,250)',darkStroke='rgb(255,204,224)';
+  const darkFill='rgb(182,120,148)',lightFill='rgb(248,203,215)',darkStroke='rgb(255,204,224)';
   ctx.fillStyle=dark?darkFill:lightFill;
   if(dark)ctx.strokeStyle=darkStroke;
-  const visibility=dark?1:1.1,sizeBase=W<820?1.04:1.22;
+  const visibility=dark?.87:1.05,sizeBase=W<820?1.12:1.45;
   for(let i=0;i<orderedBirds.length;i++){
     const b=orderedBirds[i];
     const p=project(b,true);
@@ -161,7 +176,12 @@ function draw(){
     ctx.globalAlpha=alpha;
     if(!dark)ctx.strokeStyle=LIGHT_STROKES[Math.min(7,Math.max(0,(b.z/600*7)|0))];
     ctx.lineWidth=.7+p.near*.2+foreground*.08;
-    ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(upX,upY);ctx.lineTo(foldX,foldY);ctx.lineTo(loX,loY);ctx.closePath();ctx.moveTo(tipX,tipY);ctx.lineTo(foldX,foldY);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tipX,tipY);
+    ctx.quadraticCurveTo(upX+sc,upY+ss,upX,upY);
+    ctx.quadraticCurveTo(upX-sc,upY-ss,foldX,foldY);
+    ctx.quadraticCurveTo(loX-sc,loY-ss,loX,loY);
+    ctx.quadraticCurveTo(loX+sc,loY+ss,tipX,tipY);
+    ctx.fill();ctx.stroke();
   }
   ctx.globalAlpha=1;
 
@@ -172,18 +192,18 @@ function frame(now){
   if(hidden||!active)return;
   syncScroll();
   // Covered scenes consume no idle animation frames; scrolling wakes them.
-  if(fullyCovered){last=0;ctx.clearRect(0,0,W,H);return;}
-  if(lastRender&&now-lastRender<1000/24-1){raf=requestAnimationFrame(frame);return;}
+  if(fullyCovered){last=0;clearCanvas();return;}
+  if(lastRender&&now-lastRender<FIXED_STEP*1000-1){raf=requestAnimationFrame(frame);return;}
   lastRender=now;
   const perfStart=perfEnabled?performance.now():0;
   const raw=last?Math.max(0,(now-last)/1000):FIXED_STEP;last=now;
   scrollingFrame=now<scrollActiveUntil;
   clock+=Math.max(0,raw-.05);
-  // Cap ambient drawing at 30 Hz; preserve time and avoid catch-up bursts.
+  // Keep the simulation and rendering cadence aligned without catch-up bursts.
   accumulator=Math.min(accumulator+Math.min(raw,.05),FIXED_STEP*2);
-  if(accumulator>=FIXED_STEP){
+  if(accumulator>=FIXED_STEP-.001){
     for(const b of birds){b.prevX=b.x;b.prevY=b.y;b.prevZ=b.z;}
-    step(FIXED_STEP);accumulator=Math.min(accumulator-FIXED_STEP,FIXED_STEP);
+    step(FIXED_STEP);accumulator=clamp(accumulator-FIXED_STEP,0,FIXED_STEP);
   }
   renderBlend=clamp(accumulator/FIXED_STEP,0,1);
   draw();canvas.dataset.count=String(count);setState();
@@ -193,15 +213,15 @@ function frame(now){
 function trackPointer(e){if(!active)return;const now=performance.now()/1000,previousX=mouse.x,previousY=mouse.y,dt=now-wind.lastTime;mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=e.pointerType!=='touch';if(mouse.active&&dt>0&&dt<.25&&previousX>-900){const dx=mouse.x-previousX,dy=mouse.y-previousY,d=Math.hypot(dx,dy),velocity=Math.min(2200,d/Math.max(.012,dt));if(d>.4){const ux=dx/d,uy=dy/d,oldSpeed=Math.hypot(wind.vx,wind.vy),curl=oldSpeed>10?clamp((wind.vx*uy-wind.vy*ux)/oldSpeed*3,-1,1):0,acceleration=Math.abs(velocity-oldSpeed)/Math.max(.012,dt),power=clamp(velocity/1200+acceleration/24000,.03,1);wind.energy=Math.max(wind.energy,power);wind.vx=mix(wind.vx,ux*velocity,.35);wind.vy=mix(wind.vy,uy*velocity,.35);if(now-wind.lastSample>.04){wind.samples.push({x:mouse.x,y:mouse.y,dx:ux,dy:uy,power,curl,born:clock});if(wind.samples.length>28)wind.samples.shift();wind.lastSample=now;}}}else{wind.vx=wind.vy=0;}wind.lastTime=now;}
 
 function wake(){if(active&&!hidden&&!fullyCovered&&!raf){if(!birds.length)create();last=0;lastRender=0;raf=requestAnimationFrame(frame);}}
-function pause(){active=false;cancelAnimationFrame(raf);raf=0;last=0;lastRender=0;clearTimeout(scrollTimer);clearTimeout(resizeTimer);}
+function pause(){canvas.hidden=true;clearCanvas();active=false;cancelAnimationFrame(raf);raf=0;last=0;lastRender=0;clearTimeout(scrollTimer);clearTimeout(resizeTimer);}
 function refresh(){
   pause();dark=document.documentElement.dataset.theme==='dark';
 
-  if(disabled()){delete document.body.dataset.ambientFlock;canvas.hidden=true;ctx.clearRect(0,0,W,H);return;}
+  if(disabled()){delete document.body.dataset.ambientFlock;canvas.hidden=true;clearCanvas();return;}
   document.body.dataset.ambientFlock='true';
   canvas.hidden=false;count=flockCount();
   formation=null;sceneAmount=0;clock=0;accumulator=0;renderBlend=1;nextAuto=3;autoRound=0;wind.samples=[];wind.pulses=[];wind.energy=0;
-  birds=[];resize();active=true;hidden=document.hidden;wake();
+  birds=[];orderedBirds=[];nextWander=5;lastScroll=scrollY;scrollParallax=0;resize();active=true;hidden=document.hidden;wake();
 }
 document.addEventListener('pointermove',trackPointer,{passive:true});
 document.addEventListener('pointerdown',e=>{
@@ -223,7 +243,9 @@ addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(
 document.addEventListener('visibilitychange',()=>{hidden=document.hidden;cancelAnimationFrame(raf);raf=0;last=0;wake();});
 document.addEventListener('pjax:send',pause);
 document.addEventListener('pjax:complete',refresh);
-addEventListener('pageshow',refresh);
+addEventListener('pageshow',event=>{if(event.persisted||!active)refresh();});
+canvas.addEventListener?.('contextlost',()=>{cancelAnimationFrame(raf);raf=0;last=0;});
+canvas.addEventListener?.('contextrestored',()=>{if(active)refresh();});
 motion.addEventListener('change',refresh);
 document.addEventListener('toggle',()=>{if(active)scheduleSpaces(120);},true);
 document.addEventListener('load',e=>{if(active&&e.target.tagName==='IMG')scheduleSpaces(200);},true);

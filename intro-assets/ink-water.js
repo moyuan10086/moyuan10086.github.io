@@ -1,3 +1,4 @@
+import {waterGrid,shoreline} from './water-surface.js';
 import * as THREE from '/intro-assets/three.module.min.js';
 import {waterCameraAt,dropHeight,dropProfile,IMPACT_TIME} from './water-path.js';
 const screenVertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -33,8 +34,25 @@ export function createWater(renderer,scene,camera,compact){
   let alive=true;
   const backdrop=new THREE.TextureLoader().load('/intro-assets/water-landscape-v2.png',()=>{if(alive)u.uReady.value=1;});u.uBackdrop.value=backdrop;
   const finale=new THREE.TextureLoader().load('/intro-assets/finale-landscape-v2.png');u.uFinale.value=finale;
+  let field,slopes,tiltMap,ratio;
+  u.uTilt={value:null};
+  function updateSurface(dt,aspect){
+    if(aspect!==ratio){
+      ratio=aspect;
+      field=waterGrid(aspect,compact);
+      slopes=new Uint8ClampedArray(field.width*field.height*4).fill(128);
+      tiltMap?.dispose();
+      tiltMap=new THREE.DataTexture(new Uint8Array(slopes.buffer),field.width,field.height);
+      tiltMap.magFilter=tiltMap.minFilter=THREE.LinearFilter;
+      u.uTilt.value=tiltMap;
+      tiltMap.needsUpdate=true;
+    }
+    if(field.active){
+      field.step(dt);field.normals(slopes);tiltMap.needsUpdate=true;
+    }
+  }
   const displayMat=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,vertexShader:screenVertex,fragmentShader:`
-    varying vec2 vUv;uniform sampler2D uFlow,uBackdrop,uFinale;uniform float uReady,uTime,uProgress,uAspect,uOpening,uNearDetail;uniform vec3 uOrigin,uForward;
+    varying vec2 vUv;uniform sampler2D uFlow,uBackdrop,uFinale,uTilt;uniform float uReady,uTime,uProgress,uAspect,uOpening,uNearDetail;uniform vec3 uOrigin,uForward;
     ${noiseGLSL}
     vec2 projectReference(vec3 world){vec3 f=normalize(vec3(0.,-.771, -3.619));vec3 up=normalize(cross(vec3(1,0,0),f));vec3 d=world-vec3(0.,.771,3.619);float depth=max(.01,dot(d,f));return vec2(.5,.326)+vec2(d.x,dot(d,up))/(depth*.787)*vec2(1./uAspect,1.);}
     float surface(vec2 p){float elapsed=max(0.,uOpening-1.35),r=length(p);
@@ -82,9 +100,13 @@ export function createWater(renderer,scene,camera,compact){
       vec2 cover=vec2(min(1.,uAspect/1.777778),min(1.,1.777778/uAspect));
       vec2 flowUV=clamp(reference,vec2(.001),vec2(.999));vec4 flow=texture2D(uFlow,flowUV);
       float h=surface(hit.xz);vec2 slope=vec2(surface(hit.xz+vec2(.008,0))-h,surface(hit.xz+vec2(0,.008))-h)/.008;
-      vec2 warp=(slope*.005+(flow.rg-.5)*.035)*waterMask*(1.-cloud);
+      float v=clamp((1.-vUv.y-${shoreline})/(1.-${shoreline}),0.,1.);
+      vec2 ripple=(texture2D(uTilt,vec2(vUv.x,1.48*v-.48*v*v)).rg*255.-128.)/89.;
+      ripple*=smoothstep(.0,.085,v)*(.5+.75*v)*(1.-smoothstep(.026,.075,uProgress));
+      vec2 warp=ripple*vec2(.018,-.041)*cover+(slope*.005+(flow.rg-.5)*.035)*waterMask*(1.-cloud);
       base=clamp(vec2(.5,.326)+(base-vec2(.5,.326))*cover+warp,vec2(.001),vec2(.999));
       vec3 color=mix(paper,texture2D(uBackdrop,base).rgb,uReady);
+      color+=clamp(.045*ripple.x+.20*ripple.y+.065*ripple.y*ripple.y,-.16,.18);
       float crest=clamp(length(slope)*.08,0.,.14)*waterMask;
       color=mix(color,paper,crest);color=mix(color,vec3(.08,.077,.069),flow.b*.7*waterMask*(1.-cloud));
       color*=1.-clamp(-h*8.,0.,.18)*waterMask;
@@ -103,8 +125,12 @@ export function createWater(renderer,scene,camera,compact){
   const drop=new THREE.Mesh(dropGeo,dropMat);drop.frustumCulled=false;drop.renderOrder=-90;scene.add(drop);
   let reset=true,opening=0,dropped=false;
   function update(dt,time,t,pointer,velocity,inject,aspect){
-    if(u.uReady.value)opening+=dt;const impact=opening>=IMPACT_TIME&&!dropped;if(impact)dropped=true;
-    if(t<.32){uniforms.uPrevious.value=read.texture;uniforms.uPointer.value.copy(pointer);uniforms.uVelocity.value.copy(velocity);uniforms.uInject.value=inject;uniforms.uDt.value=dt;uniforms.uTime.value=time;uniforms.uReset.value=reset?1:0;uniforms.uDrop.value=impact?1:0;uniforms.uAspect.value=aspect;
+    updateSurface(dt,aspect);
+    if(u.uReady.value)opening+=dt;const impact=opening>=IMPACT_TIME&&!dropped;if(impact){
+      dropped=true;
+      if(t<.16)window.dispatchEvent(new Event('moyuan:ink-impact'));
+    }
+    if(t<.32){uniforms.uPrevious.value=read.texture;uniforms.uPointer.value.copy(pointer);uniforms.uVelocity.value.copy(velocity);uniforms.uInject.value=t>.075?inject:0;uniforms.uDt.value=dt;uniforms.uTime.value=time;uniforms.uReset.value=reset?1:0;uniforms.uDrop.value=impact?1:0;uniforms.uAspect.value=aspect;
       camera.layers.set(1);renderer.setRenderTarget(write);renderer.render(scene,camera);renderer.setRenderTarget(null);camera.layers.set(0);[read,write]=[write,read];reset=false;}
     const path=waterCameraAt(t);u.uNearDetail.value=waterDetailAt(path.distance);u.uOrigin.value.fromArray(path.origin);u.uForward.value.fromArray(path.forward);
     waterCamera.aspect=aspect;waterCamera.position.copy(u.uOrigin.value);lookTarget.copy(u.uOrigin.value).add(u.uForward.value);waterCamera.lookAt(lookTarget);waterCamera.updateProjectionMatrix();
@@ -114,5 +140,5 @@ export function createWater(renderer,scene,camera,compact){
     drop.position.set(0,dropHeight(opening)+.041,0);drop.visible=opening<IMPACT_TIME&&t<.16;
     u.uFlow.value=read.texture;u.uTime.value=time;u.uProgress.value=t;u.uAspect.value=aspect;u.uOpening.value=opening;water.visible=t<.31||t>.90;
   }
-  return {update,replay(){reset=true;opening=0;dropped=false;},dispose(){alive=false;read.dispose();write.dispose();quadGeo.dispose();bufferMat.dispose();displayMat.dispose();dropGeo.dispose();dropMat.dispose();backdrop.dispose();finale.dispose();scene.remove(buffer,water,drop);}};
+  return {update,touch(u,v,stamp,press){field?.touch(u,v,stamp,press);},replay(){field?.reset();reset=true;opening=0;dropped=false;},dispose(){alive=false;tiltMap?.dispose();read.dispose();write.dispose();quadGeo.dispose();bufferMat.dispose();displayMat.dispose();dropGeo.dispose();dropMat.dispose();backdrop.dispose();finale.dispose();scene.remove(buffer,water,drop);}};
 }

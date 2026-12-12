@@ -37,6 +37,9 @@
     var total = Math.max(1, article.offsetHeight - window.innerHeight * 0.7);
     var ratio = Math.max(0, Math.min(1, (window.scrollY - articleTop + window.innerHeight * 0.15) / total));
     el.classList.toggle('is-visible', window.scrollY > 40);
+    var tools = document.getElementById('rightside');
+    var percent = Math.round(ratio * 100) + '%';
+    if (tools && tools.dataset.reading !== percent) tools.dataset.reading = percent;
     var fill = el.firstElementChild;
     if (fill) fill.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
   }
