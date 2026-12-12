@@ -4,19 +4,20 @@
   const stage = el('stage'), canvas = el('canvas'), audio = el('audio');
   if (!stage || !canvas || !audio || !window.MOYUAN_SCORES) return;
   const ctx = canvas.getContext('2d');
-  const scene = window.createScoreScene(el('dusk'),el('scene'));
+  const scene = window.createScoreScene(el('dusk'),el('scene'),audio);
   const buttons = [...stage.querySelectorAll('[data-piece]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const state = { piece:null, voices:[], tilted:true, staff:true, enabled:[true,true], rate:1 };
   const colors = ['#c5b5ff','#ffae62'];
   const paper = '#fff0ce';
   let w,h,dpr,dragging=false;
+  let game=null;
 
   function resize() {
     w=stage.clientWidth; h=stage.clientHeight;
     dpr=Math.min(2,devicePixelRatio||1);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    scene.resize(w,h,dpr);
+    scene.resize(w,h);
   }
 
   // Coordinates on one continuous grand staff. Avoid page jumps at bar lines.
@@ -84,6 +85,32 @@
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
+  function judgment(x,seconds) {
+    ctx.save();
+    const gold='#ffe8b8';
+    ctx.shadowColor=gold;
+    ctx.shadowBlur=12;
+    ctx.strokeStyle=gold;
+    line(x,-15,x,161,2);
+    for(const y of [-15,161]) {
+      ctx.fillStyle=gold;
+      ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y-7);ctx.lineTo(x+5,y);ctx.lineTo(x,y+7);ctx.fill();
+    }
+    game.feedback.forEach((hit,v)=>{
+      if(!hit)return;
+      const t=(seconds-hit.seconds)/(.38*state.rate);
+      if(t<0 || t>=1)return;
+      ctx.globalAlpha=1-t;
+      ctx.strokeStyle=ctx.shadowColor=ctx.fillStyle=colors[v];
+      const y=hit.note.y;
+      ctx.beginPath();ctx.arc(x,y,9+24*t,0,Math.PI*2);ctx.stroke();
+      if(!reduced.matches)for(let i=0;i<9;i++){
+        const angle=i*2.4,dist=10+(25+i)*t;
+        ctx.beginPath();ctx.arc(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist,2.3*(1-t),0,Math.PI*2);ctx.fill();
+      }
+    });
+    ctx.restore();
+  }
   function drawStaff(seconds,indices) {
     const portrait=w/h<1.06;
     const width=portrait?w*.89:w*.445;
@@ -96,7 +123,8 @@
     ctx.translate(-span/2,-73);
     const lastEvent=state.piece.events.at(-1);
     const beat=state.piece.beatAt(Math.min(seconds,lastEvent[0]+.4));
-    const leftBeat=Math.max(0,beat-2.45);
+    const target=span*.28;
+    const leftBeat=game?beat-(target-66)/77:Math.max(0,beat-2.45);
     const xAt=b=>66+(b-leftBeat)*77;
     const lines=ctx.createLinearGradient(0,0,span,0);
     lines.addColorStop(0,'#fff0c992');lines.addColorStop(.58,'#fff0c9ca');lines.addColorStop(1,'#ffedbf80');
@@ -113,10 +141,28 @@
     ctx.font='42px "Segoe UI Symbol","Apple Symbols",serif';ctx.fillText('𝄢',8,136);
     ctx.beginPath();ctx.rect(43,-52,span-43,260);ctx.clip();
     for(let bar=Math.ceil(leftBeat/4);bar*4<leftBeat+span/77;bar++) {
-      const x=xAt(bar*4)-15;
+      const x=xAt(bar*4)-(game?0:15);
       if(bar>0)line(x,0,x,146,1.5);
     }
-    state.voices.forEach((notes,v)=>{
+    const voices=game?game.lanes:state.voices;
+    voices.forEach((notes,v)=>{
+      if(game) {
+        const start=Math.max(0,game.next[v]);
+        for(let j=start;j<notes.length;j++) {
+          const n=notes[j],x=xAt(n.beat);
+          if(x>span+16)break;
+          const proximity=Math.max(0,1-Math.abs(n.start-seconds)/(.32*state.rate));
+          ctx.save();
+          ctx.globalAlpha=Math.min(1,Math.max(0,(span+16-x)/38));
+          ctx.fillStyle=ctx.shadowColor=colors[v];
+          ctx.shadowBlur=12+12*proximity;
+          ctx.beginPath();ctx.arc(x,n.y,10+2*proximity,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#fffdf5';
+          ctx.beginPath();ctx.arc(x,n.y,4+2*proximity,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+        return;
+      }
       const idx=indices[v];
       let joining=null;
       for(let j=Math.max(0,idx-24);j<notes.length;j++) {
@@ -139,6 +185,7 @@
       ctx.globalAlpha=1;
       if(state.enabled[v])orb(notes,idx,seconds,xAt,colors[v]);
     });
+    if(game)judgment(target,seconds);
     ctx.restore();
   }
 
@@ -161,13 +208,14 @@
     // The media element is the sole clock, including after seeks and rate changes.
     const seconds=audio.currentTime||0;
     const indices=state.voices.map(notes=>currentIndex(notes,seconds));
-    const playing=!audio.paused && !audio.seeking && audio.readyState>=2;
-    scene.draw(now,seconds,state.voices.map((notes,i)=>notes[indices[i]]),playing);
+    if(game && !audio.paused && !audio.seeking && game.advance(seconds,state.rate)) {
+      el('result').textContent='MISS · 最高 '+game.stats.best+' 连击';
+    }
     if(state.last===seconds)return;
     state.last=seconds;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    if(state.staff)drawStaff(seconds,indices);
+    if(state.staff || game)drawStaff(seconds,indices);
     updateTime(seconds);
   }
 
@@ -178,6 +226,7 @@
   function loadPiece(id,autoPlay) {
     const piece=state.piece=window.MOYUAN_SCORES[id];
     state.voices=[staffVoice(piece.treble,false),staffVoice(piece.bass,true)];
+    if(game)resetGame(0);
     state.last=null;
     const index=buttons.findIndex(b=>b.dataset.piece===id);
     el('kicker').textContent='PIANO STUDY / 0'+(index+1)+'—03';
@@ -188,7 +237,7 @@
     stage.dataset.piece=id;
     stage.classList.remove('introducing');
     void stage.offsetWidth;
-    stage.classList.add('introducing');
+    if(!game)stage.classList.add('introducing');
     buttons.forEach(b=>{
       const active=b.dataset.piece===id;
       b.classList.toggle('is-active',active);b.setAttribute('aria-selected',active);
@@ -197,6 +246,43 @@
     if(autoPlay)play();
   }
   function toggle(){if(audio.paused)play();else audio.pause();}
+  function resetGame(seconds) {
+    game=window.createScoreRhythm(state.voices,seconds);
+    el('result').textContent='音符到线时按下';
+    state.last=null;
+  }
+  el('rhythm').onclick=()=>{
+    stage.classList.remove('introducing');
+    if(game)game=null;
+    else resetGame(audio.ended?0:audio.currentTime);
+    stage.classList.toggle('play-along',!!game);
+    el('rhythm').textContent=game?'退出跟弹':'节奏跟弹';
+    el('rhythm').setAttribute('aria-pressed',!!game);
+    state.last=null;
+    if(game && audio.paused)play();
+  };
+  audio.addEventListener('seeking',()=>{if(game)resetGame(audio.currentTime);});
+  audio.addEventListener('ended',()=>{
+    if(game)el('result').textContent='命中 '+game.stats.hits+' · 最高 '+game.stats.best+' 连击';
+  });
+  const pads=[el('high'),el('low')];
+  function tap(v) {
+    if(!game || audio.seeking)return;
+    if(audio.paused){play();return;}
+    if(audio.readyState<2)return;
+    const result=game.tap(v,audio.currentTime,state.rate);
+    if(!result)return;
+    el('result').textContent=result+' · '+game.stats.combo+' 连击';
+    const pad=pads[v];
+    pad.classList.add('lit');
+    clearTimeout(pad.release);
+    pad.release=setTimeout(()=>pad.classList.remove('lit'),110);
+    state.last=null;
+  }
+  pads.forEach((pad,v)=>{
+    pad.onpointerdown=e=>{if(e.button===0)tap(v);};
+    pad.onclick=e=>{if(e.detail===0)tap(v);};
+  });
   function icon(){
     el('play-btn').innerHTML='<i class="fas fa-'+(audio.paused?'play':'pause')+'"></i>';
     el('play-btn').setAttribute('aria-label',audio.paused?'播放':'暂停');
@@ -251,6 +337,11 @@
     }
   };
   window.addEventListener('keydown',e=>{
+    if(game && !e.ctrlKey && !e.altKey && !e.metaKey && (e.code==='KeyF'||e.code==='KeyJ')){
+      e.preventDefault();
+      if(!e.repeat)tap(e.code==='KeyF'?0:1);
+      return;
+    }
     if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle();}
   });
   new ResizeObserver(()=>{resize();state.last=null;}).observe(stage);
