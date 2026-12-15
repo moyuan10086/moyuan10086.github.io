@@ -1,0 +1,80 @@
+/* These two pages keep a dark header in both site themes. */
+body:has(.hw-stage,.score-stage) #nav #blog-info .site-name::before {
+  background-image: url('/images/brand/moyuan-icon-dark.svg');
+}
+.score-progress-wrap { margin-top: 14px; }
+.score-progress-wrap,.hw-progress-wrap { width: 100%; }
+:is(.score-progress-track,.hw-progress-track) {
+  --played: 0%;
+  --bright: #ffdda4;
+  --start: #bf945f;
+  --rail: #fff4da4d;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  touch-action: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+.hw-progress-track { --start: #7fcaff; --rail: #c6dcff47; }
+:is(.score-progress-track,.hw-progress-track)::before,
+:is(.score-progress-fill,.hw-progress-fill) {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--rail);
+  pointer-events: none;
+}
+:is(.score-progress-fill,.hw-progress-fill) {
+  width: var(--played);
+  background: linear-gradient(90deg,var(--start),var(--bright));
+  box-shadow: 0 0 6px #ffc7773b;
+}
+:is(.score-progress-thumb,.hw-progress-thumb) {
+  position: absolute;
+  z-index: 2;
+  left: var(--played);
+  width: 10px;
+  height: 10px;
+  background: #fff4d5;
+  border: 2px solid #2b2431;
+  box-shadow: 0 0 0 1px var(--bright),0 0 10px #ffcf8980;
+  transform: translateX(-50%) rotate(45deg);
+  transition: transform .16s;
+  pointer-events: none;
+}
+.hw-progress-track i {
+  position: absolute;
+  height: 7px;
+  width: 2px;
+  background: #9bb4d3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hw-progress-track i.passed { background: #ffe3ac; }
+.hw-progress-thumb { border-radius: 50%; }
+.score-progress-track:hover .score-progress-thumb,.hw-progress-track:hover .hw-progress-thumb {
+  transform: translateX(-50%) rotate(45deg) scale(1.22);
+}
+.music-preview {
+  position: absolute;
+  bottom: calc(50% + 8px);
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  color: #fff2ce;
+  font: 500 12px/1.65 Consolas,"Microsoft YaHei",monospace;
+  background:#111626ee;
+  border:1px solid #eddaaf54;
+  border-radius:4px;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+}
+.previewing .music-preview { opacity: 1; }
+:is(.score-progress-track,.hw-progress-track):focus-visible { outline:1px solid #ffe9bd; outline-offset:-4px; }
+@media (pointer:coarse) {
+  :is(.score-progress-track,.hw-progress-track) { height: 40px; }
+}

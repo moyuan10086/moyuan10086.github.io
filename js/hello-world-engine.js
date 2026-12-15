@@ -18,49 +18,33 @@
   var elPrevBtn = document.getElementById('hw-prev-btn');
   var elNextBtn = document.getElementById('hw-next-btn');
   var elProgress = document.getElementById('hw-progress');
-  var elProgressFill = document.getElementById('hw-progress-fill');
-  var elProgressThumb = document.getElementById('hw-progress-thumb');
   var elTimeCur = document.getElementById('hw-time-cur');
   var elTimeTot = document.getElementById('hw-time-tot');
-  var elVoiceBtn = document.getElementById('hw-voice-btn');
+  const elCountry = stage.querySelector('.hw-country');
   var elMp3Btn = document.getElementById('hw-mp3-btn');
   var elMp3Input = document.getElementById('hw-mp3-input');
 
-  // Official QQ Music LRC stops & exact timestamps for "Hello in other countries - Prof. Belva Dorton" (00:46)
+  // Phrase and greeting onsets in seconds, measured from the bundled recording.
   var STOPS = [
-    { t: 0.67, en: 'USA', zh: '美国', greet: 'Hello!', line: 'In the USA, we say “Hello!”', lat: 38.9, lon: -98.0, lang: 'en-US', speak: 'Hello' },
-    { t: 3.35, en: 'France', zh: '法国', greet: 'Bonjour!', line: 'In France, we say “Bonjour!”', lat: 46.6, lon: 2.3, lang: 'fr-FR', speak: 'Bonjour' },
-    { t: 5.69, en: 'Japan', zh: '日本', greet: 'Konnichiwa!', line: 'In Japan, we say “Konnichiwa!”', lat: 35.7, lon: 139.7, lang: 'ja-JP', speak: 'こんにちは' },
-    { t: 8.26, en: 'Germany', zh: '德国', greet: 'Hallo!', line: 'In Germany, we say “Hallo!”', lat: 51.2, lon: 10.4, lang: 'de-DE', speak: 'Hallo' },
-    { t: 10.90, en: 'Thailand', zh: '泰国', greet: 'Sawasdee!', line: 'In Thailand, we say “Sawasdee!”', lat: 13.8, lon: 100.5, lang: 'th-TH', speak: 'สวัสดี' },
-    { t: 13.27, en: 'Brazil', zh: '巴西', greet: 'Olá!', line: 'In Brazil, we say “Olá!”', lat: -14.2, lon: -51.9, lang: 'pt-BR', speak: 'Olá' },
-    { t: 15.85, en: 'China', zh: '中国', greet: 'Nǐ hǎo!', line: 'In China, we say “Nǐ hǎo!”', lat: 35.0, lon: 104.0, lang: 'zh-CN', speak: '你好' },
-    { t: 18.68, en: 'Italy', zh: '意大利', greet: 'Ciao!', line: 'In Italy, we say “Ciao!”', lat: 41.9, lon: 12.5, lang: 'it-IT', speak: 'Ciao' },
-    { t: 20.96, en: 'India', zh: '印度', greet: 'Namaste!', line: 'In India, we say “Namaste!”', lat: 21.1, lon: 78.9, lang: 'hi-IN', speak: 'नमस्ते' },
-    { t: 23.64, en: 'Vietnam', zh: '越南', greet: 'Xin chào!', line: 'In Vietnam, we say “Xin chào!”', lat: 21.0, lon: 105.8, lang: 'vi-VN', speak: 'Xin chào' },
-    { t: 26.23, en: 'Spain', zh: '西班牙', greet: '¡Hola!', line: 'In Spain, we say “¡Hola!”', lat: 40.4, lon: -3.7, lang: 'es-ES', speak: 'Hola' },
-    { t: 28.51, en: 'South Korea', zh: '韩国', greet: 'Annyeong!', line: 'In South Korea, we say “Annyeong!”', lat: 37.5, lon: 127.0, lang: 'ko-KR', speak: '안녕' },
-    { t: 31.14, en: 'Russia', zh: '俄罗斯', greet: 'Privet!', line: 'In Russia, we say “Privet!”', lat: 55.8, lon: 37.6, lang: 'ru-RU', speak: 'Привет' },
-    { t: 33.57, en: 'Indonesia', zh: '印度尼西亚', greet: 'Halo!', line: 'In Indonesia, we say “Halo!”', lat: -6.2, lon: 106.8, lang: 'id-ID', speak: 'Halo' },
-    { t: 36.20, en: 'Greece', zh: '希腊', greet: 'Yassas!', line: 'In Greece, we say “Yassas!”', lat: 38.0, lon: 23.7, lang: 'el-GR', speak: 'Γεια σας' },
-    { t: 38.74, en: 'Mexico', zh: '墨西哥', greet: '¡Hola!', line: 'In Mexico, we say “¡Hola!”', lat: 19.4, lon: -99.1, lang: 'es-MX', speak: 'Hola' }
+    { t: 0.46, call: 2.07, en: 'USA', zh: '美国', greet: 'Hello!', line: 'In the USA, we say “Hello!”', pin: [446,626] },
+    { t: 2.71, call: 4.27, en: 'France', zh: '法国', greet: 'Bonjour!', line: 'In France, we say “Bonjour!”', pin: [1299,516] },
+    { t: 5.24, call: 6.93, en: 'Japan', zh: '日本', greet: 'Konnichiwa!', line: 'In Japan, we say “Konnichiwa!”', pin: [2291,620] },
+    { t: 7.76, call: 9.3, en: 'Germany', zh: '德国', greet: 'Hallo!', line: 'In Germany, we say “Hallo!”', pin: [1378,518] },
+    { t: 10.58, call: 12.02, en: 'Thailand', zh: '泰国', greet: 'Sawasdee!', line: 'In Thailand, we say “Sawasdee!”', pin: [2028,734] },
+    { t: 13.09, call: 14.39, en: 'Brazil', zh: '巴西', greet: 'Olá!', line: 'In Brazil, we say “Olá!”', pin: [980,1023] },
+    { t: 15.65, call: 17.05, en: 'China', zh: '中国', greet: 'Nǐ hǎo!', line: 'In China, we say “Nǐ hǎo!”', pin: [2104,567] },
+    { t: 18.35, call: 19.77, en: 'Italy', zh: '意大利', greet: 'Ciao!', line: 'In Italy, we say “Ciao!”', pin: [1425,554] },
+    { t: 20.7, call: 22.3, en: 'India', zh: '印度', greet: 'Namaste!', line: 'In India, we say “Namaste!”', pin: [1847,704] },
+    { t: 23.23, call: 24.82, en: 'Vietnam', zh: '越南', greet: 'Xin chào!', line: 'In Vietnam, we say “Xin chào!”', pin: [2100,689] },
+    { t: 25.66, call: 27.03, en: 'Spain', zh: '西班牙', greet: '¡Hola!', line: 'In Spain, we say “¡Hola!”', pin: [1241,594] },
+    { t: 28.18, call: 29.88, en: 'South Korea', zh: '韩国', greet: 'Annyeong!', line: 'In South Korea, we say “Annyeong!”', pin: [2200,601] },
+    { t: 30.81, call: 32.39, en: 'Russia', zh: '俄罗斯', greet: 'Privet!', line: 'In Russia, we say “Privet!”', pin: [1567,456] },
+    { t: 33.31, call: 34.93, en: 'Indonesia', zh: '印度尼西亚', greet: 'Halo!', line: 'In Indonesia, we say “Halo!”', pin: [2068,886] },
+    { t: 35.87, call: 37.45, en: 'Greece', zh: '希腊', greet: 'Yassas!', line: 'In Greece, we say “Yassas!”', pin: [1472,569] },
+    { t: 38.36, call: 40.29, en: 'Mexico', zh: '墨西哥', greet: '¡Hola!', line: 'In Mexico, we say “¡Hola!”', pin: [651,746] }
   ];
 
-  var CONTINENTS = [
-    [[-168,66],[-140,70],[-125,70],[-95,70],[-80,63],[-64,60],[-55,50],[-67,44],[-75,35],[-81,25],[-84,30],[-97,26],[-97,18],[-87,21],[-83,10],[-78,8],[-85,11],[-95,16],[-105,20],[-112,30],[-117,32],[-124,41],[-125,49],[-135,58],[-152,60],[-165,61]],
-    [[-52,60],[-42,60],[-22,70],[-18,80],[-45,83],[-62,76],[-54,67]],
-    [[-78,9],[-70,12],[-60,8],[-50,0],[-35,-6],[-38,-15],[-42,-23],[-52,-33],[-65,-42],[-68,-54],[-74,-50],[-72,-35],[-71,-18],[-81,-5],[-79,2]],
-    [[-9,37],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[18,69],[30,70],[40,66],[48,55],[40,47],[30,46],[24,38],[16,40],[12,44],[5,43],[-2,36]],
-    [[-6,50],[1,51],[0,55],[-5,58],[-8,54]],
-    [[-17,15],[-12,28],[-5,36],[10,37],[25,32],[33,31],[43,12],[51,11],[41,-2],[40,-15],[33,-26],[20,-35],[15,-28],[12,-12],[9,4],[-8,5],[-16,12]],
-    [[44,-25],[47,-25],[50,-14],[47,-13],[44,-20]],
-    [[27,41],[38,42],[48,47],[60,55],[68,70],[95,75],[125,73],[155,68],[175,65],[162,56],[142,54],[136,44],[129,35],[121,39],[122,31],[116,22],[108,20],[109,12],[102,10],[100,14],[96,17],[90,22],[80,8],[72,21],[62,25],[56,26],[48,30],[50,24],[58,22],[44,13],[35,29],[35,36]],
-    [[130,31],[136,34],[141,36],[145,44],[140,42],[136,37],[131,34]],
-    [[96,5],[105,-6],[115,-8],[125,-8],[118,-2],[105,0]],
-    [[114,-22],[122,-17],[130,-12],[136,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[132,-32],[122,-34],[115,-34],[113,-26]],
-    [[167,-46],[172,-43],[178,-37],[174,-35],[172,-41],[168,-45]]
-  ];
-
+  // Pin coordinates in the visible 2720 × 1250 area of the illustrated atlas.
   var TOTAL_DURATION = 46.0;
 
   function stopIndexAt(t) {
@@ -71,328 +55,302 @@
     }
     return idx;
   }
-  var mapCache = document.createElement('canvas');
-  var mapCtx = mapCache.getContext('2d');
 
   var state = {
     w: 1, h: 1, dpr: 1,
-    playing: false, time: 0, duration: TOTAL_DURATION,
-    activeIdx: 0, useMp3: true, voiceOn: false,
-    lastFrame: 0, audioCtx: null, lastStepBeat: -1, spokenIdx: -1
+    time: 0, duration: TOTAL_DURATION, activeIdx: 0
   };
-
-  function lonLatToXY(lon, lat) {
-    var padX = state.w * 0.04;
-    var mapW = state.w - padX * 2;
-    var mapTop = state.h * 0.08;
-    var mapH = state.h * 0.68;
-    return {
-      x: padX + ((lon + 180) / 360) * mapW,
-      y: mapTop + ((82 - lat) / 140) * mapH
-    };
-  }
-
-  function buildDottedMap() {
-    mapCache.width = Math.max(1, Math.round(state.w * state.dpr));
-    mapCache.height = Math.max(1, Math.round(state.h * state.dpr));
-    mapCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-    mapCtx.clearRect(0, 0, state.w, state.h);
-
-    var mask = document.createElement('canvas');
-    var mw = Math.max(1, Math.round(state.w));
-    var mh = Math.max(1, Math.round(state.h));
-    mask.width = mw;
-    mask.height = mh;
-    var mctx = mask.getContext('2d');
-    mctx.fillStyle = '#ffffff';
-    CONTINENTS.forEach(function (poly) {
-      mctx.beginPath();
-      poly.forEach(function (pt, i) {
-        var p = lonLatToXY(pt[0], pt[1]);
-        if (i === 0) mctx.moveTo(p.x, p.y);
-        else mctx.lineTo(p.x, p.y);
-      });
-      mctx.closePath();
-      mctx.fill();
-    });
-
-    var img = mctx.getImageData(0, 0, mw, mh).data;
-    var step = state.w < 700 ? 6 : 7;
-    mapCtx.fillStyle = 'rgba(148, 175, 224, 0.34)';
-    for (var y = Math.round(state.h * 0.06); y < Math.round(state.h * 0.78); y += step) {
-      for (var x = Math.round(state.w * 0.03); x < Math.round(state.w * 0.97); x += step) {
-        if (img[(y * mw + x) * 4 + 3] > 128) {
-          mapCtx.beginPath();
-          mapCtx.arc(x, y, 1.35, 0, Math.PI * 2);
-          mapCtx.fill();
-        }
-      }
-    }
-  }
-
-  var MELODY = [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66];
-  function playChimeNote(stepIdx) {
-    if (state.useMp3) return;
-    if (!state.audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) state.audioCtx = new AC();
-    }
-    if (!state.audioCtx) return;
-    if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(function () {});
-    var now = state.audioCtx.currentTime;
-    var freq = MELODY[stepIdx % MELODY.length] * (stepIdx % 16 >= 8 ? 1.122 : 1);
-    var osc = state.audioCtx.createOscillator();
-    var gain = state.audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-    osc.connect(gain);
-    gain.connect(state.audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.45);
-  }
-
-  function speakGreeting(stop) {
-    if (!state.voiceOn || state.useMp3 || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(stop.speak);
-      u.lang = stop.lang;
-      u.rate = 0.96;
-      u.volume = 0.9;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
-  }
 
   function formatTime(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
     return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   }
 
-  function updateStopUI(idx, shouldSpeak) {
-    var stop = STOPS[idx] || STOPS[0];
-    var numStr = String(idx + 1).padStart(2, '0');
-    elIndex.textContent = numStr;
-    elEn.textContent = stop.en;
-    elZh.textContent = stop.zh;
-    elGreeting.textContent = stop.greet;
-    elNum.textContent = numStr;
-    elLine.textContent = stop.line;
-    elCenter.classList.remove('is-pop');
-    void elCenter.offsetWidth;
-    elCenter.classList.add('is-pop');
-    setTimeout(function () { elCenter.classList.remove('is-pop'); }, 260);
-    if (shouldSpeak) speakGreeting(stop);
+  const landscape=document.getElementById('hw-landscape');
+  const caption=document.getElementById('hw-place');
+  const credits=document.getElementById('hw-sources');
+  const places=[...credits.querySelectorAll('li a:first-child')];
+  document.getElementById('hw-credits').onclick=()=>credits.showModal();
+
+  // Preload the next two stops. A late response can never replace the current one.
+  const images=[];
+  function prepare(i) {
+    if (i>=STOPS.length || images[i]) return;
+    const img=images[i]=new Image();
+    img.decoding='async';
+    img.alt='';
+    img.onload=()=>{
+      if(i===state.activeIdx)img.classList.add('current');
+    };
+    img.src='/hello-world/places/'+String(i+1).padStart(2,'0')+'.jpg';
+    landscape.append(img);
+  }
+  function showPlace(idx){
+    prepare(idx);
+    images.forEach((img,i)=>img.classList.toggle('current',i===idx && img.naturalWidth>0));
+    caption.textContent=places[idx].textContent;
+    prepare(idx+1);
+    if(!navigator.connection?.saveData)prepare(idx+2);
   }
 
+  function updateStopUI(idx) {
+    stage.dataset.endpoint=idx>=14?'west':'';
+    showPlace(idx);
+    state.activeIdx=idx;
+    const stop=STOPS[idx];
+    const num=String(idx+1).padStart(2,'0');
+    elIndex.textContent=num+' / '+STOPS.length;
+    elEn.textContent=stop.en;
+    elZh.textContent=stop.zh;
+    elGreeting.textContent=stop.greet;
+    elNum.textContent=num;
+    const answer=document.createElement('span');
+    answer.textContent='“'+stop.greet+'”';
+    elLine.replaceChildren(stop.line.split('“')[0],answer);
+
+  }
+
+  const journey=window.musicTimeline(elProgress,audioEl,STOPS);
   function updateProgressUI() {
-    var ratio = state.duration > 0 ? Math.max(0, Math.min(1, state.time / state.duration)) : 0;
-    var pct = (ratio * 100).toFixed(2) + '%';
-    elProgressFill.style.width = pct;
-    elProgressThumb.style.left = pct;
-    elProgress.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
-    elTimeCur.textContent = formatTime(state.time);
-    elTimeTot.textContent = formatTime(state.duration);
+    journey.update(state.time,state.duration);
+    const cur=formatTime(state.time), total=formatTime(state.duration);
+    if(elTimeCur.textContent!==cur)elTimeCur.textContent=cur;
+    if(elTimeTot.textContent!==total)elTimeTot.textContent=total;
   }
 
-  function drawFlightArc(p0, p1, progress, isActive) {
-    var mx = (p0.x + p1.x) * 0.5;
-    var dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-    var my = Math.min(p0.y, p1.y) - Math.min(145, Math.max(36, dist * 0.28));
+  // The recording is in 4/4 at 95 BPM. Live frequency bands supply dynamics
+  // independently of the clock and also work with a local replacement track.
+  const beat = 60 / 95;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const spectrum = document.getElementById('hw-spectrum');
+  const bars = spectrum.getContext('2d');
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const hit = (age, decay) => age < 0 ? 0 : Math.exp(-age / decay);
+  let audioContext, analyser, bins, localUrl, previousLevel = 0, lastHit = -2;
+  let points = [], dirty = true;
 
-    ctx.save();
+  function connectSound() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioContext) {
+      try {
+        audioContext = new AC();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = .58;
+        analyser.minDecibels = -86;
+        analyser.maxDecibels = -16;
+        bins = new Uint8Array(analyser.frequencyBinCount);
+        const source = audioContext.createMediaElementSource(audioEl);
+        source.connect(audioContext.destination);
+        source.connect(analyser);
+      } catch {
+        analyser = null;
+      }
+    }
+    if (audioContext?.state === 'suspended') audioContext.resume().catch(()=>{});
+  }
+
+  function readSound(t) {
+    let level = 0;
+    if (analyser) {
+      analyser.getByteFrequencyData(bins);
+      for (let i=2; i<66; i++) level += bins[i] / (64 * 255);
+      if (level - previousLevel > .044 && t-lastHit > .16) lastHit = t;
+      previousLevel = level;
+    }
+    // On the bundled recording align to actual transients around the beat grid.
+    const phase = (t-.178) / beat;
+    const age = localUrl ? t-lastHit : t<.178 || t>43.28 ? 2 : (phase-Math.floor(phase))*beat;
+    const pulse = Math.max(hit(age,.145), .75*hit(t-lastHit,.095));
+    return {age, pulse, energy: clamp(level*1.7)};
+  }
+
+  function drawSpectrum(sound) {
+    const w=spectrum.width, h=spectrum.height;
+    bars.clearRect(0,0,w,h);
+    if (!bins || reduced.matches) return;
+    // A pair of mirrored, logarithmically spaced fans beside the sung word.
+    const n=32, end=Math.min(bins.length-1,Math.round(9500*analyser.fftSize/audioContext.sampleRate));
+    for(let i=0; i<n; i++){
+      const p=i/n;
+      const lo=Math.floor(2*Math.pow(end/2,p));
+      const hi=Math.max(lo+1,Math.floor(2*Math.pow(end/2,p+1/n)));
+      let peak=0;
+      for(let j=lo;j<hi;j++) peak=Math.max(peak,bins[j]);
+      const len=2+h*.94*Math.pow(peak/255,2.1)*Math.pow(1-p,.58);
+      const x=w*(.158-p*.153);
+      bars.fillStyle='rgba('+(i<8?'156,57,25':'38,103,90')+','+(.88-.6*p)+')';
+      for(const side of [x,w-x]) bars.fillRect(side-w*.0016,(h-len)/2,w*.0032,len);
+    }
+  }
+
+  function glow(x,y,r,color) {
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color+'af');g.addColorStop(.32,color+'55');g.addColorStop(1,color+'00');
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function circle(x,y,r,color) {
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+
+  function flight(a,b,fraction,pulse,active) {
+    const peak=Math.max(state.h*.065,Math.min(a.y,b.y)-Math.min(state.h*.125,Math.hypot(a.x-b.x,a.y-b.y)*.32));
+    const at=q=>[a.x+(b.x-a.x)*q, (1-q)**2*a.y+2*(1-q)*q*peak+q*q*b.y];
+    const head=at(fraction);
     ctx.beginPath();
-    var steps = 32;
-    var maxStep = Math.max(1, Math.floor(steps * progress));
-    var head = p0;
-    for (var i = 0; i <= maxStep; i++) {
-      var t = i / steps;
-      if (t > progress) t = progress;
-      var inv = 1 - t;
-      var x = inv * inv * p0.x + 2 * inv * t * mx + t * t * p1.x;
-      var y = inv * inv * p0.y + 2 * inv * t * my + t * t * p1.y;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-      head = { x: x, y: y };
+    ctx.moveTo(a.x,a.y);
+    ctx.quadraticCurveTo(a.x+(b.x-a.x)*fraction/2,a.y+(peak-a.y)*fraction,...head);
+    ctx.setLineDash(active ? [6,4] : [3,6]);
+    ctx.strokeStyle=active?'#8d381a':'#68371991';
+    ctx.lineWidth=active?2.2:1.45;ctx.stroke();ctx.setLineDash([]);
+    if(!active)return;
+    for(let i=20;i>0;i--){
+      const u=fraction-i*.013;
+      if(u<0)continue;
+      ctx.beginPath();ctx.moveTo(...at(u));ctx.lineTo(...at(u+.014));
+      ctx.strokeStyle=i<7?'#b94820':'#884020';
+      ctx.globalAlpha=1-i/21;ctx.lineWidth=(1-i/21)*(3+2*pulse);
+      ctx.stroke();
     }
-    ctx.strokeStyle = isActive ? 'rgba(147, 197, 253, 0.92)' : 'rgba(96, 165, 250, 0.36)';
-    ctx.lineWidth = isActive ? 2.2 : 1.25;
-    if (isActive) {
-      ctx.shadowColor = 'rgba(96, 165, 250, 0.9)';
-      ctx.shadowBlur = 12;
-    }
-    ctx.stroke();
-
-    if (isActive && progress < 0.98) {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(head.x, head.y, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.globalAlpha=1;
+    glow(...head,21+pulse*11,'#ffd078');
+    const prev=at(fraction-.01);
+    ctx.save();ctx.translate(...head);ctx.rotate(Math.atan2(head[1]-prev[1],head[0]-prev[0]));
+    const scale=(state.w<700 ? .7 : 1)*(1+.14*pulse);
+    ctx.scale(scale,scale);ctx.lineJoin='round';ctx.lineWidth=1.5;
+    ctx.fillStyle='#fff6d5';ctx.strokeStyle='#623721';
+    ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-12,10);ctx.lineTo(-7,0);ctx.lineTo(-12,-10);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(15,0);ctx.lineTo(-9,5);ctx.closePath();ctx.fillStyle='#d28847';ctx.fill();ctx.stroke();
     ctx.restore();
   }
 
-  function render(now) {
+  function arrival(point,age,sound) {
+    const {x,y}=point, compact=state.w<700;
+    const unit = compact ? .56 : 1;
+    const burst=hit(age,.25);
+    const power=sound.pulse+burst;
+    glow(x,y,unit*(39+38*power+22*sound.energy),'#df7927');
+    glow(x,y,unit*(18+28*burst),'#ffd580');
+    circle(x,y,unit*(9+3*power),'#ffffe4');
+    circle(x,y,unit*(6.5+3*power),'#b13316');
+    ctx.lineWidth=2.1;
+    ctx.beginPath();ctx.arc(x,y,unit*(10+6*power),0,Math.PI*2);
+    ctx.strokeStyle='#77341c';ctx.stroke();
+    if(sound.age>=0 && sound.age<beat){
+      const p=sound.age/beat;
+      ctx.globalAlpha=1-p;
+      ctx.beginPath();ctx.arc(x,y,unit*(15+54*Math.sqrt(p)),0,Math.PI*2);
+      ctx.strokeStyle='#ba5422';ctx.stroke();ctx.globalAlpha=1;
+    }
+    if(age>=0 && age<.84){
+      const q=age/.84;
+      ctx.globalAlpha=(1-q)**1.4;
+      for(let i=0;i<32;i++){
+        const theta=i*2.4;
+        const radius=unit*(15+(48+83*(i%7)/7)*(2*q-q*q));
+        circle(x+radius*Math.cos(theta),y+radius*Math.sin(theta)+26*q*q,1+i%3*.6,i%2?'#aa4b15':'#336055');
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  function render() {
     requestAnimationFrame(render);
-    var dt = state.lastFrame ? Math.min(0.05, (now - state.lastFrame) / 1000) : 0.016;
-    state.lastFrame = now;
-    var segDur = state.duration / STOPS.length;
+    const t = audioEl.currentTime || 0;
+    if (!dirty && state.time===t) return;
+    dirty=false;
+    state.time=t;
+    const idx=stopIndexAt(t);
+    if(idx!==state.activeIdx) updateStopUI(idx);
+    updateProgressUI();
+    const stop=STOPS[idx], next=STOPS[idx+1];
+    const sound = reduced.matches ? {pulse:0,energy:0,age:2} : readSound(t);
+    const arrived=t-stop.t, sung=t-stop.call;
+    const age=reduced.matches ? 2 : sung<0 ? arrived : sung;
+    const point=points[idx];
+    ctx.setTransform(state.dpr,0,0,state.dpr,0,0);
+    ctx.clearRect(0,0,state.w,state.h);
 
-    if (state.playing) {
-      if (state.useMp3) {
-        state.time = audioEl.currentTime || 0;
-        if (audioEl.ended) togglePlay(false);
-      } else {
-        state.time += dt;
-        if (state.time >= state.duration) {
-          state.time = 0;
-          state.lastStepBeat = -1;
-          state.spokenIdx = -1;
-        }
-        var beatIdx = Math.floor(state.time * 2.1);
-        if (beatIdx !== state.lastStepBeat) {
-          state.lastStepBeat = beatIdx;
-          playChimeNote(beatIdx);
-        }
-      }
-      var newIdx = stopIndexAt(state.time);
-      if (newIdx !== state.activeIdx) {
-        state.activeIdx = newIdx;
-        updateStopUI(newIdx, true);
-      }
-      updateProgressUI();
+    for(let i=1;i<=idx;i++)flight(points[i-1],points[i],1,0,false);
+    if(next && !reduced.matches){
+      const departure=Math.max(stop.t+.22,next.t-1.92);
+      const f=clamp((t-departure)/(next.t-departure));
+      if(f>0)flight(point,points[idx+1],f*f*(3-2*f),sound.pulse,true);
     }
+    for(let i=0;i<idx;i++) circle(points[i].x,points[i].y,2.7,'#70381d');
+    arrival(point,age,sound);
+    // The country lands first, the answer lights up on the sung syllable.
+    const emphasis=reduced.matches ? 0 : hit(sung,.24);
+    const rise=reduced.matches ? 0 : hit(arrived,.16);
+    elCountry.style.transform='translateY('+(-10*rise)+'px)';
+    elGreeting.style.transform='scale('+(1+.032*sound.pulse+.085*emphasis)+')';
+    elGreeting.style.opacity=sung>=0 || !t || reduced.matches ? '1' : '.72';
+    elLine.classList.toggle('answered',sung>=0);
+    const stride=reduced.matches ? 0 : (1-Math.cos(t*Math.PI/beat))*(-24);
+    stage.style.setProperty('--stride',stride.toFixed(1)+'deg');
+    stage.style.setProperty('--step-y',(-3*sound.pulse).toFixed(2)+'px');
+    drawSpectrum(sound);
+  }
 
-    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-    ctx.clearRect(0, 0, state.w, state.h);
-    ctx.drawImage(mapCache, 0, 0, state.w, state.h);
-
-    var curStart = STOPS[state.activeIdx].t;
-    var nextStart = STOPS[state.activeIdx + 1] ? STOPS[state.activeIdx + 1].t : state.duration;
-    var segProgress = Math.min(1, ((state.time - curStart) / Math.max(0.5, nextStart - curStart)) * 1.55);
-    var pts = STOPS.map(function (s) { return lonLatToXY(s.lon, s.lat); });
-
-    for (var i = 1; i <= state.activeIdx; i++) {
-      var isLatest = i === state.activeIdx;
-      drawFlightArc(pts[i - 1], pts[i], isLatest ? Math.max(0.05, segProgress) : 1, isLatest);
-    }
-
-    for (var j = 0; j <= state.activeIdx; j++) {
-      var p = pts[j];
-      ctx.save();
-      ctx.fillStyle = j === state.activeIdx ? '#ffffff' : 'rgba(147, 197, 253, 0.85)';
-      ctx.shadowColor = 'rgba(96, 165, 250, 0.9)';
-      ctx.shadowBlur = j === state.activeIdx ? 16 : 6;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, j === state.activeIdx ? 4.5 : 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    var curPt = pts[state.activeIdx];
-    var pulse = (now * 0.0012) % 1;
-    ctx.save();
-    var rg = ctx.createRadialGradient(curPt.x, curPt.y, 2, curPt.x, curPt.y, 44);
-    rg.addColorStop(0, 'rgba(147, 197, 253, 0.55)');
-    rg.addColorStop(0.5, 'rgba(59, 130, 246, 0.18)');
-    rg.addColorStop(1, 'rgba(59, 130, 246, 0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.arc(curPt.x, curPt.y, 44, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(147, 197, 253, ' + (1 - pulse).toFixed(3) + ')';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(curPt.x, curPt.y, 8 + pulse * 26, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+  function syncPlay() {
+    const playing=!audioEl.paused && !audioEl.ended;
+    elPlayBtn.innerHTML=playing?'<i class="fas fa-pause"></i>':'<i class="fas fa-play"></i>';
+    elPlayBtn.setAttribute('aria-label',playing?'暂停':'播放');
+    dirty=true;
   }
 
   function togglePlay(forceState) {
-    var next = typeof forceState === 'boolean' ? forceState : !state.playing;
-    state.playing = next;
-    elPlayBtn.innerHTML = next ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
-    if (state.useMp3) {
-      if (next) audioEl.play().catch(function () {});
-      else audioEl.pause();
-    } else if (next && state.spokenIdx !== state.activeIdx) {
-      state.spokenIdx = state.activeIdx;
-      speakGreeting(STOPS[state.activeIdx]);
-    }
+    const next=typeof forceState==='boolean'?forceState:audioEl.paused;
+    if(!next) { audioEl.pause(); return; }
+    connectSound();
+    audioEl.play().catch(syncPlay);
   }
 
   function jumpToStop(idx) {
-    idx = (idx + STOPS.length) % STOPS.length;
-    state.activeIdx = idx;
-    state.time = STOPS[idx].t + 0.02;
-    if (state.useMp3) audioEl.currentTime = state.time;
-    updateStopUI(idx, state.playing);
-    updateProgressUI();
+    idx=(idx+STOPS.length)%STOPS.length;
+    audioEl.currentTime=STOPS[idx].t+.02;
   }
 
   function resize() {
-    state.w = Math.max(1, stage.clientWidth);
-    state.h = Math.max(1, stage.clientHeight);
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(state.w * state.dpr);
-    canvas.height = Math.round(state.h * state.dpr);
-    buildDottedMap();
+    state.w=Math.max(1,canvas.clientWidth);
+    state.h=Math.max(1,canvas.clientHeight);
+    state.dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(state.w*state.dpr);
+    canvas.height=Math.round(state.h*state.dpr);
+    spectrum.width=1200;
+    spectrum.height=108;
+    points=STOPS.map(({pin})=>({x:state.w*pin[0]/2720,y:state.h*pin[1]/1250}));
+    dirty=true;
   }
 
-  elPlayBtn.addEventListener('click', function () { togglePlay(); });
-  canvas.addEventListener('click', function () { togglePlay(); });
-  elPrevBtn.addEventListener('click', function () { jumpToStop(state.activeIdx - 1); });
-  elNextBtn.addEventListener('click', function () { jumpToStop(state.activeIdx + 1); });
-  if (elVoiceBtn) {
-    elVoiceBtn.addEventListener('click', function () {
-      state.voiceOn = !state.voiceOn;
-      elVoiceBtn.classList.toggle('is-on', state.voiceOn);
-      elVoiceBtn.setAttribute('aria-pressed', String(state.voiceOn));
-    });
-  }
-  audioEl.addEventListener('loadedmetadata', function () {
-    if (Number.isFinite(audioEl.duration) && audioEl.duration > 5) {
-      state.duration = audioEl.duration;
-      updateProgressUI();
-    }
+  elPlayBtn.addEventListener('click',()=>togglePlay());
+  canvas.addEventListener('click',()=>togglePlay());
+  elPrevBtn.addEventListener('click',()=>jumpToStop(state.activeIdx-1));
+  elNextBtn.addEventListener('click',()=>jumpToStop(state.activeIdx+1));
+  for (const name of ['play','pause','ended','error'])audioEl.addEventListener(name,syncPlay);
+  audioEl.addEventListener('seeking',()=>{
+    lastHit=-2; previousLevel=0;dirty=true;
   });
-  elMp3Btn.addEventListener('click', function () { elMp3Input.click(); });
-  elMp3Input.addEventListener('change', function () {
-    var file = elMp3Input.files && elMp3Input.files[0];
-    if (!file) return;
-    audioEl.src = URL.createObjectURL(file);
-    state.useMp3 = true;
-    elMp3Btn.textContent = '已导入原曲 ✓';
+  audioEl.addEventListener('loadedmetadata',()=>{
+    if(Number.isFinite(audioEl.duration) && audioEl.duration>0)state.duration=audioEl.duration;
+    dirty=true;
+  });
+  reduced.addEventListener('change',()=>{dirty=true;});
+  elMp3Btn.addEventListener('click',()=>elMp3Input.click());
+  elMp3Input.addEventListener('change',()=>{
+    const file=elMp3Input.files[0];
+    if(!file)return;
+    if(localUrl)URL.revokeObjectURL(localUrl);
+    localUrl=URL.createObjectURL(file);
+    audioEl.src=localUrl;
+    elMp3Btn.textContent='已导入音频 ✓';
     elMp3Btn.classList.add('is-on');
-    audioEl.addEventListener('loadedmetadata', function () {
-      if (Number.isFinite(audioEl.duration) && audioEl.duration > 5) state.duration = audioEl.duration;
-      state.time = 0; state.activeIdx = 0;
-      updateStopUI(0, false); updateProgressUI(); togglePlay(true);
-    }, { once: true });
+    togglePlay(true);
   });
 
-  function scrubAt(clientX) {
-    var rect = elProgress.getBoundingClientRect();
-    var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-    state.time = ratio * state.duration;
-    if (state.useMp3) audioEl.currentTime = state.time;
-    var idx = stopIndexAt(state.time);
-    if (idx !== state.activeIdx) { state.activeIdx = idx; updateStopUI(idx, false); }
-    updateProgressUI();
-  }
-
-  var dragging = false;
-  elProgress.addEventListener('pointerdown', function (e) { dragging = true; elProgress.setPointerCapture(e.pointerId); scrubAt(e.clientX); });
-  elProgress.addEventListener('pointermove', function (e) { if (dragging) scrubAt(e.clientX); });
-  elProgress.addEventListener('pointerup', function () { dragging = false; });
-
-  window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(canvas);
   resize();
-  updateStopUI(0, false);
-  updateProgressUI();
+  updateStopUI(0);
   requestAnimationFrame(render);
 })();
 

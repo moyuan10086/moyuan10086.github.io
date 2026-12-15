@@ -10,7 +10,7 @@
   const state = { piece:null, voices:[], tilted:true, staff:true, enabled:[true,true], rate:1 };
   const colors = ['#c5b5ff','#ffae62'];
   const paper = '#fff0ce';
-  let w,h,dpr,dragging=false;
+  let w,h,dpr;
   let game=null;
   const surface={};
   const glowDots=colors.map(color=>{
@@ -212,14 +212,10 @@
   }
   let lastProgress=-1;
   function updateTime(seconds) {
-    if(!dragging && seconds>lastProgress && seconds-lastProgress<.066 && !audio.paused)return;
+    if(seconds>lastProgress && seconds-lastProgress<.066 && !audio.paused)return;
     lastProgress=seconds;
     const dur=Number.isFinite(audio.duration)?audio.duration:0;
-    const pct=dur?Math.min(100,seconds/dur*100):0;
-    el('progress-fill').style.width=pct+'%';
-    el('progress-thumb').style.left=pct+'%';
-    const percent=String(Math.round(pct));
-    if(progress.getAttribute('aria-valuenow')!==percent)progress.setAttribute('aria-valuenow',percent);
+    timeline.update(seconds,dur);
     const time=format(seconds),total=dur?format(dur):'--:--';
     if(el('time-cur').textContent!==time)el('time-cur').textContent=time;
     if(el('time-tot').textContent!==total)el('time-tot').textContent=total;
@@ -250,9 +246,11 @@
     if(game)resetGame(0);
     state.last=null;
     const index=buttons.findIndex(b=>b.dataset.piece===id);
-    el('kicker').textContent='PIANO STUDY / 0'+(index+1)+'—03';
-    el('title').textContent=['La La Land','Another Day of Sun','Hanabi'][index];
-    el('subtitle').textContent=['A little light between the notes.','A little sun on every key.','Fireworks across a summer sky.'][index];
+    el('number').textContent='Nº '+['I','II','III'][index];
+    const accent=document.createElement('em');
+    accent.textContent=['Land','of Sun','Hanabi'][index];
+    el('title').replaceChildren(['La La ','Another Day ',''][index],accent);
+    el('subtitle').textContent=piece.subtitle;
     el('film-title').textContent=piece.title;
     el('film-subtitle').textContent=piece.subtitle;
     stage.dataset.piece=id;
@@ -344,21 +342,7 @@
     el('toggle-staff').setAttribute('aria-pressed',state.staff);
     state.last=null;
   };
-  const progress=el('progress');
-  function scrub(e) {
-    if (!Number.isFinite(audio.duration))return;
-    const r=progress.getBoundingClientRect();
-    audio.currentTime=audio.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-  }
-  progress.onpointerdown=e=>{dragging=true;progress.setPointerCapture(e.pointerId);scrub(e);};
-  progress.onpointermove=e=>{if(dragging)scrub(e);};
-  progress.onlostpointercapture=()=>dragging=false;
-  progress.onkeydown=e=>{
-    if(['ArrowLeft','ArrowRight'].includes(e.key)&&Number.isFinite(audio.duration)){
-      e.preventDefault();
-      audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+(e.key==='ArrowLeft'?-5:5)));
-    }
-  };
+  const timeline=window.musicTimeline(el('progress'),audio);
   window.addEventListener('keydown',e=>{
     if(game && !e.ctrlKey && !e.altKey && !e.metaKey && (e.code==='KeyF'||e.code==='KeyJ')){
       e.preventDefault();
