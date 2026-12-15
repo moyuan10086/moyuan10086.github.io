@@ -1,15 +1,15 @@
-// The silent loop and its fallback photograph share a 16:9 composition.
+// The still is frame zero of the silent loop. Audio owns playback.
 window.createScoreScene = function (frame, video, audio) {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
   let hd = innerWidth >= 1200 && !connection?.saveData &&
     !['slow-2g','2g','3g'].includes(connection?.effectiveType);
-  let preview = true;
+  let playing = false;
   video.muted = true;
 
   function sync() {
-    if (document.hidden || reduced.matches || (!preview && (audio.paused || audio.seeking))) {
+    if (!playing || audio.paused || audio.ended || audio.seeking || document.hidden || reduced.matches) {
       video.pause();
       return;
     }
@@ -43,11 +43,18 @@ window.createScoreScene = function (frame, video, audio) {
     if (q.droppedVideoFrames - sample.droppedVideoFrames > count * .08) fallback();
     sample = q;
   });
-  audio.addEventListener('play', () => { preview = false; sync(); });
-  for (const event of ['pause','playing','seeking','seeked','ratechange','ended']) {
+  // 'play' can precede audible playback by seconds on a cold network.
+  audio.addEventListener('playing', () => { playing = true; sync(); });
+  function stop() {
+    playing = false;
+    video.pause();
+  }
+  for (const event of ['pause','waiting','ended','emptied','error']) {
+    audio.addEventListener(event,stop);
+  }
+  for (const event of ['seeking','seeked','ratechange']) {
     audio.addEventListener(event,sync);
   }
-  audio.addEventListener('waiting', () => video.pause());
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',sync);
   sync();

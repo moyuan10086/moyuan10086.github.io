@@ -64,7 +64,7 @@ body:has(.score-stage) #nav .menus_item_child {
   font-family: "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
 }
 #article-container #score-dusk {
-  background: url('/images/score-dusk.jpg') center/cover no-repeat;
+  background: url('/score/dusk-still.jpg') center/cover no-repeat;
   position: absolute;
   inset: 0 auto auto 0;
   max-width: none !important;
@@ -80,7 +80,6 @@ body:has(.score-stage) #nav .menus_item_child {
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity .32s ease;
 }
 #article-container #score-scene.visible { opacity: 1; }
 .score-canvas,.score-stage::after,.score-header {
