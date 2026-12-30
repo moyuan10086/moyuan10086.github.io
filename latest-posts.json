@@ -1,10 +1,82 @@
 {
   "stats": {
-    "posts": 69,
-    "tags": 275,
+    "posts": 78,
+    "tags": 304,
     "categories": 25
   },
   "posts": [
+    {
+      "title": "现代孔乙己的英语课：营销号是如何把语言异化成“密码本”的？",
+      "path": "/2026/12/31/31-modern-kong-yiji-english-class/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/31-modern-kong-yiji-english-class/31-xianheng-tavern.jpg",
+      "category": "AI时代技术人成长系列",
+      "description": "语言本来只是传递信息的工具，但为了流量与卖课，大量英语营销号和速成机构把简单的表达讲复杂，把通用的说法讲小众。而很多人读外刊觉得吃力，障碍也往往不在词汇生僻，而在于平时缺少严肃阅读的逻辑训练与背景知识——就像全中文的语文阅读理解，绝大多数人也做不到全对。"
+    },
+    {
+      "title": "如果 AI 要自己接单赚钱，它凭什么用人类的银行卡？",
+      "path": "/2026/12/31/30-ai-agent-crypto-economy/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/30-ai-agent-crypto-economy/30-container-port.jpg",
+      "category": "AI时代技术人成长系列",
+      "description": "假如本地电脑里的 AI Agent 帮人清洗完一组数据，赚了三毛钱，它会立刻撞上传统金融的边界：没有身份证开不了户，走信用卡通道还要倒贴手续费。从这笔微支付出发，梳理 2026 年底本地 Agent 接单市场与 x402 协议的真实进展，以及高延迟网络下的分层加密结算。"
+    },
+    {
+      "title": "如果AI创造不了新范式，那人类凭什么可以？",
+      "path": "/2026/12/31/29-if-ai-cannot-create-new-paradigm/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/29-if-ai-cannot-create-new-paradigm/29-if-ai-cannot-create-new-paradigm-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "牛顿从苹果和月亮之间看出了万有引力，达尔文从鸽舍想到了荒岛。人类当年开创新范式，取材也多是旧经验。既然如此，凭什么用“AI 学的都是旧东西”这一条，先把机器挡在门外？"
+    },
+    {
+      "title": "奥飞三十年④：风口之后，什么值得攒十年？",
+      "path": "/2026/12/31/28-alpha-group-what-worth-saving-ten-years/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/28-alpha-group-what-worth-saving-ten-years/28-alpha-group-what-worth-saving-ten-years-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "世界上绝大多数东西都可以借，只有极少数东西必须自己用十年去攒。从起大早与赶晚集的商业宿命，到新旧文化之辩、文化主体性定义权、模具与灵魂的分离、以及AI陪伴的深层耐心，拆解投机与长期主义的真实账本。"
+    },
+    {
+      "title": "奥飞三十年③：资产越来越多，为什么能力没有一起变厚？",
+      "path": "/2026/12/31/27-alpha-group-old-answers-making-money/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/27-alpha-group-old-answers-making-money/27-alpha-group-old-answers-making-money-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "拥有资产不等于拥有核心能力。大举并购游戏、影业与虚拟现实，为什么奥飞始终无法沉淀出跨媒介的数字工程底座与专有数据管线？聊聊老制造企业的旧答案引力、家族治理的代际焦虑，以及为什么新部门最好成立，新权力最难建立。"
+    },
+    {
+      "title": "奥飞三十年②：一个最会追风口的人，为什么没能成为造风的人？",
+      "path": "/2026/12/31/26-alpha-group-wind-from-chenghai/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/26-alpha-group-wind-from-chenghai/26-alpha-group-wind-from-chenghai-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "从澄海模具作坊到中国动漫第一股，奥飞极其擅长追逐风口，却在上市后通过激进并购背上沉重的资产负债表。聊聊单点套利与资本配置的根本分水岭：为什么小公司靠机会活命，大公司必须学会克制。"
+    },
+    {
+      "title": "奥飞三十年①：手握几代人的童年，为什么没长成一家真正的 IP 公司？",
+      "path": "/2026/12/31/25-alpha-group-childhood-mold/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/25-alpha-group-childhood-mold/25-alpha-group-childhood-mold-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "一家手握几代人童年回忆的文化企业，三十多年以后最重要的生意为什么仍然是卖玩具和童车？赚钱的业务不性感，性感的业务不赚钱，聊聊从四驱车、蓝弧机甲到喜羊羊，为什么故事始终在给塑料模具当说明书。"
+    },
+    {
+      "title": "抬高知识的地板，会不会也抬高创新的天花板？",
+      "path": "/2026/12/31/24-knowledge-floor-and-innovation-ceiling/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/24-knowledge-floor-and-innovation-ceiling/24-knowledge-floor-and-innovation-ceiling-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "“不要求应试掌握”，怎么就成了“不值得认真理解”？一间教室里坐着四十个孩子，哪两个日后会走进数学的深处，开课以前谁能在花名册上勾出来？"
+    },
+    {
+      "title": "为什么很多道理，非要等我们已经用不上了才知道？",
+      "path": "/2026/12/31/23-why-truths-come-too-late/",
+      "date": "2026-12-31",
+      "cover": "/images/posts/23-why-truths-come-too-late/23-why-truths-come-too-late-cover.png",
+      "category": "AI时代技术人成长系列",
+      "description": "经验不是事情发生后就会自动发酵成智慧。很多经验最荒唐的地方，是拿到标准答案时，答题卡早就交上去了。前人花几年撞出来的认知，如何才能不必让后来每个人都再拿几年人生重新购买一次？"
+    },
     {
       "title": "晦明赋：穷达有时，心光不灭",
       "path": "/2026/12/29/huiming-fu/",
@@ -28,78 +100,6 @@
       "cover": "/images/folio/01.svg?v=1#art0",
       "category": "AI时代技术人成长系列",
       "description": "拆解街头文化测试背后的浅水区判卷权、铜门牌幻觉与八岁说明书执念：当记忆不再是用来考人的口令，而是漫长一生里提前寄来的信，文化才终于认出了你。"
-    },
-    {
-      "title": "当代码越来越便宜，为什么架构反而越来越贵？",
-      "path": "/2026/10/01/21-ancient-coding-and-understanding-debt/",
-      "date": "2026-10-01",
-      "cover": "/images/folio/01.svg?v=1#art1",
-      "category": "AI时代技术人成长系列",
-      "description": "从“AI 写出的泔水代码也许只是人类看不懂”这个争论出发，重新拆解代码可读性、模块边界、高内聚低耦合和硬件约束：AI 可以让实现变得廉价，却无法让耦合、验证成本和物理世界一起消失。"
-    },
-    {
-      "title": "我们真的在领跑 AI 吗？我们的“母机”在哪里？",
-      "path": "/2026/10/01/20-industrial-software-and-bottom-layer/",
-      "date": "2026-10-01",
-      "cover": "/images/folio/01.svg?v=1#art2",
-      "category": "AI时代技术人成长系列",
-      "description": "从医院铅门后的核磁共振仪、Adobe 与 EDA 的“乙方错觉”，到 Blender Agent、Generative Design、World Model、GNoME、自驱实验室和 AI EDA：真正值得争夺的，也许不是国产版的上一代工业软件，而是谁先定义下一代工业母机。"
-    },
-    {
-      "title": "同样月入一万五，为什么敢休周末的人才是中产？",
-      "path": "/2026/10/01/19-fixed-salary-and-weekend/",
-      "date": "2026-10-01",
-      "cover": "/images/folio/01.svg?v=1#art3",
-      "category": "AI时代技术人成长系列",
-      "description": "两个“月入一万五”、大厂“60万总包”与家庭时间错配：能不能在不损失收入时暂停劳动，才是隐蔽的阶层分水岭。"
-    },
-    {
-      "title": "为什么“背字典学写作文”早成了笑话，背单词却成了英语第一神教？",
-      "path": "/2026/09/25/18-vocabulary-and-illusion/",
-      "date": "2026-09-25",
-      "cover": "/images/folio/01.svg?v=1#art4",
-      "category": "AI时代技术人成长系列",
-      "description": "从“背新华字典的神童”到考研词汇打卡群，剖析背单词如何从一种词汇补充手段，异化成一套工业化的勤奋安慰剂。"
-    },
-    {
-      "title": "为什么你秒懂 LoRA，却背不出它的中文全称？",
-      "path": "/2026/09/25/17-terms-and-concepts/",
-      "date": "2026-09-25",
-      "cover": "/images/folio/01.svg?v=1#art5",
-      "category": "AI时代技术人成长系列",
-      "description": "真正熟练掌握知识的人，脑子里建立的是“符号到概念”的直接映射。把“理解机制”降格为“背诵翻译”，往往是教育和面试中最容易出现的认知倒退。"
-    },
-    {
-      "title": "导师总让你先看五十篇论文，可为什么很多 Idea 根本不在论文里？",
-      "path": "/2026/09/25/16-paper-and-idea/",
-      "date": "2026-09-25",
-      "cover": "/images/folio/02.svg?v=1#art0",
-      "category": "AI时代技术人成长系列",
-      "description": "在大模型与系统安全这样变化极快的领域，新想法往往先出现在代码和社区，最后才进入论文与综述。重新理解公众号、GitHub 与论文在科研中的分工。"
-    },
-    {
-      "title": "先挂个 arXiv 占坑，到底占住了什么？",
-      "path": "/2026/09/25/15-arxiv-research-asset/",
-      "date": "2026-09-25",
-      "cover": "/images/folio/02.svg?v=1#art1",
-      "category": "AI时代技术人成长系列",
-      "description": "不要把 arXiv 当垃圾桶，也不要把它当终点线。真正值得公开的，是一份达到可复核底线、带时间戳、能够持续演进的研究记录。"
-    },
-    {
-      "title": "真正的动物翻译器，可能会诞生在具身智能之后",
-      "path": "/2026/09/17/embodied-06-animal-translator/",
-      "date": "2026-09-17",
-      "cover": "/images/folio/02.svg?v=1#art2",
-      "category": "具身智能系列",
-      "description": "语言是身体的投影，没有相同身体就没有相同语言。过去的动物翻译器全是玩具，当具身智能学会了动物的物理世界模型，跨物种沟通才真正迎来曙光。人的形状，机器的世界。"
-    },
-    {
-      "title": "一只宠物项圈，会不会成为具身智能时代的数据入口？",
-      "path": "/2026/09/17/embodied-05-pet-collar-data/",
-      "date": "2026-09-17",
-      "cover": "/images/folio/02.svg?v=1#art3",
-      "category": "具身智能系列",
-      "description": "千万只活蹦乱跳的猫狗每天都在完成极其复杂的四足越野和重力平衡。一只智能项圈记录的物理动力学加速度，或许是具身时代最便宜、最高频的分布式现实数据源。"
     }
   ]
 }
