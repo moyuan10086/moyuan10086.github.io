@@ -169,6 +169,7 @@ body #post #article-container h2 { font-family:Georgia,'Songti SC','SimSun',seri
 body #nav #blog-info .site-name:not(:has(small)) { display:block; overflow:hidden; text-overflow:ellipsis; }
 body #nav #blog-info a.nav-site-title { display:flex; align-items:center; max-width:100%; overflow:hidden; }
 @media(max-width:767px) {
+  body:has(.home-shell) #rightside:not(.rightside-show) { visibility:hidden; }
   body #page-header.post-bg { height:auto; min-height:300px; display:flex; align-items:end; }
   body #page-header.post-bg #post-info { position:relative; inset:auto; padding:90px 20px 24px; width:100%; box-sizing:border-box; margin:0; }
   body #page-header.post-bg #post-info .post-title { font-size:clamp(23px,6.4vw,29px); line-height:1.45; }
@@ -176,20 +177,20 @@ body #nav #blog-info a.nav-site-title { display:flex; align-items:center; max-wi
   body #post #article-container h2 { font-size:22px; }
   body:has(#post) #content-inner { padding:14px 0; }
   body:has(#post) #content-inner > #post { padding:26px 21px; border-radius:0; border-left:0; border-right:0; }
-  body:has(#post) #mini-music { bottom:calc(8px + env(safe-area-inset-bottom)); right:10px; }
-  body:has(#post) #mini-music .mm-launch { width:40px; height:40px; font-size:21px; }
-  body:has(#post) #rightside {
+  body:has(#post, .writing-tools) #mini-music { bottom:calc(8px + env(safe-area-inset-bottom)); right:10px; }
+  body:has(#post, .writing-tools) #mini-music .mm-launch { width:40px; height:40px; font-size:21px; }
+  body:has(#post, .writing-tools) #rightside {
     right:58px; bottom:calc(8px + env(safe-area-inset-bottom))!important;
     opacity:1; transform:none; transition:none;
   }
   body:has(#post) #aside-content #card-toc { bottom:calc(68px + env(safe-area-inset-bottom))!important; max-height:calc(100dvh - 145px); }
-  body:has(#post) #rightside #rightside-config-show { display:flex; gap:4px; }
-  body:has(#post) #rightside #rightside-config-hide { position:absolute; bottom:44px; visibility:hidden; transform:none; }
-  body:has(#post) #rightside #rightside-config-hide.show { visibility:visible; }
-  body:has(#post) #rightside > div > button { width:40px; height:40px; border-radius:50%; margin-bottom:0; }
-  body:has(#post) #rightside #rightside-config-hide > button { margin-bottom:4px; }
-  body:has(#post) #rightside #rightside-config i { animation:none; }
-  body:has(#post) #rightside::before {
+  body:has(#post, .writing-tools) #rightside #rightside-config-show { display:flex; gap:4px; }
+  body:has(#post, .writing-tools) #rightside #rightside-config-hide { position:absolute; bottom:44px; visibility:hidden; transform:none; }
+  body:has(#post, .writing-tools) #rightside #rightside-config-hide.show { visibility:visible; }
+  body:has(#post, .writing-tools) #rightside > div > button { width:40px; height:40px; border-radius:50%; margin-bottom:0; }
+  body:has(#post, .writing-tools) #rightside #rightside-config-hide > button { margin-bottom:4px; }
+  body:has(#post, .writing-tools) #rightside #rightside-config i { animation:none; }
+  body:has(#post, .writing-tools) #rightside::before {
     content:""; position:absolute; bottom:calc(-8px - env(safe-area-inset-bottom)); right:-58px;
     height:calc(56px + env(safe-area-inset-bottom)); width:100vw; z-index:-1;
     background:var(--site-paper); border-top:1px solid var(--site-line); pointer-events:none;
@@ -199,5 +200,5 @@ body #nav #blog-info a.nav-site-title { display:flex; align-items:center; max-wi
     font:13px/20px Consolas,monospace; color:var(--site-muted); letter-spacing:.06em;
     border-left:2px solid #aa8c5d; padding-left:10px;
   }
-  body:has(#post) #footer { padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
+  body:has(#post, .writing-tools) #footer { padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
 }

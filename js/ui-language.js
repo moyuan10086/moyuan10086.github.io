@@ -1,6 +1,10 @@
 (() => {
   if(window.MoyuanI18n)return;
   const entries = {
+    '目录':'Contents','系列目录':'Series index','系列下一篇':'Next in series','具身智能系列':'Embodied AI',
+    '片尾放映室':'Short films','短片播放器':'Short film player','搜索标签':'Search tags','全部标签':'All tags','常用标签':'Popular tags',
+    '没有匹配的标签':'No matching tags','搜索文章标题或关键词...':'Search titles or keywords…','阅读时长:':'Reading time: ','分钟':'min',
+    '短片暂时无法播放，请稍后重试。':'Video unavailable. Please try again later.',
     '序章':'Prologue','搜索':'Search','发表于':'Published','更新于':'Updated',
     '网络安全、密码学与 AI 工程笔记。':'Notes on security, cryptography and AI engineering.',
     'AI时代技术人成长系列':'Engineering in the AI era',
@@ -43,7 +47,8 @@
     '点击页面后开始播放':'Click to begin playback','正在缓冲音频...':'Buffering audio…','正在准备播放...':'Preparing playback…',
     '历史事件暂时无法加载，请点击“今天”或“查询”重试。':'History is unavailable. Select Today or Search to retry.',
     '正在查询历史事件…':'Loading historical events…','这一天暂时没有收录的事件。':'No events are listed for this day.',
-    '今日热点':'Today’s news','今日热点暂时无法加载，稍后重新展开可重试。':'News is unavailable. Close and reopen this section to retry.',
+    '正在加载每日新闻…':'Loading the daily briefing…','今日版暂不可用，显示上一期。':'Today’s edition is unavailable. Showing yesterday’s edition.',
+    '每日新闻暂时无法加载。':'The daily briefing is temporarily unavailable.','重新加载':'Retry','来源 · 每天 60 秒读懂世界':'Source · 60 Seconds Daily (Chinese)',
     '图片暂时加载失败，已保留当前图片，请稍后再试。':'The new image could not load. Your current image has been kept; please try again later.'
   });
   let language='zh';try{language=localStorage.getItem('moyuan-ui-language')==='en'?'en':'zh';}catch{}
@@ -51,7 +56,11 @@
   function english(text){
     if(window.MoyuanPostTitles?.[text])return window.MoyuanPostTitles[text];
     if(entries[text])return entries[text];
-    let m;if((m=text.match(/^(\d+) 首$/)))return m[1]+' tracks';
+    let m;
+    if((m=text.match(/^共找到\s*(\d+)\s*篇文章$/)))return m[1]+' results';
+    if((m=text.match(/^(\d+)分钟$/)))return m[1]+' min';
+    if((m=text.match(/^(?:文章 · 第 )(\d+) 页$/)))return 'Writing · Page '+m[1];
+    if((m=text.match(/^(\d+) 首$/)))return m[1]+' tracks';
     if((m=text.match(/^(\d+) 张$/)))return m[1]+' images';
     if((m=text.match(/^(\d+) 大分类$/)))return m[1]+' categories';
     if((m=text.match(/^(全部|壁纸收藏|城市夜景|AI 同人)\s*\((\d+)\)$/)))return entries[m[1]]+' ('+m[2]+')';

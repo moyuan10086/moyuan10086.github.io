@@ -40,6 +40,8 @@
     var tools = document.getElementById('rightside');
     var percent = Math.round(ratio * 100) + '%';
     if (tools && tools.dataset.reading !== percent) tools.dataset.reading = percent;
+    var counter = document.querySelector("#card-toc .toc-percentage");
+    if (counter && counter.textContent !== percent.slice(0,-1)) counter.textContent = percent.slice(0,-1);
     var fill = el.firstElementChild;
     if (fill) fill.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
   }

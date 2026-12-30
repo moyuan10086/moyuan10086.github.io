@@ -3,6 +3,7 @@ import {updateBuild} from './build-motion.js?v=20261212-studio';
 const intro=document.querySelector('#intro'),host=document.querySelector('#scene');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q=s=>intro.querySelector(s),portal=q('#my-project-window'),nextButton=q('.my-scroll'),replay=q('#my-replay');
+let narrativeRequested=false;
 let wasBuilding,progress=0,language=window.MoyuanI18n?.language==='en'?'en':'zh';
 const text=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value;};
 function prose(el,value){
@@ -88,11 +89,17 @@ function read(){
   const c=copy[language],stage=stageAt(progress),chapter=skyReady && progress>.05 && progress<.23?1:proseChapterAt(progress);
   intro.dataset.chapter=String(chapter);
   intro.dataset.language=language;intro.dataset.stage=String(stage);intro.dataset.progress=progress.toFixed(4);
+  if(!reduced && !narrativeRequested && progress>=.16){
+    narrativeRequested=true;
+    import('/intro-assets/narrative-scene.js').then(m=>m.mountNarrative(intro,()=>progress,()=>language))
+      .catch(e=>console.error('Narrative scene failed',e));
+  }
   const inBuild=progress>=.65&&progress<.84;
   if(inBuild || wasBuilding!==inBuild)updateBuild(intro,progress,language);
   wasBuilding=inBuild;
   text(q('#my-kicker'),c.stages[chapter][0]);
   prose(q('#my-title'),c.stages[chapter][1]);prose(q('#my-copy'),c.stages[chapter][2]);
+  text(q('#my-writing'),language==='zh'?'文章':'Writing');
   text(q('#my-skip'),c.skip);text(q('#my-replay'),c.replay);text(nextButton,c.scroll+' ↓');
   nextButton.hidden=reduced||progress>=.98;
   replay.hidden=reduced||progress<.01;
@@ -183,4 +190,3 @@ if(!reduced){
   host.addEventListener('ink-renderer-unavailable',useCanvas,{once:true});
   import('./spatial-scene.js?v=20261212-contact').then(m=>m.mount(host,()=>worldProgress(progress))).catch(useCanvas);
 }
-if(!reduced)import('/intro-assets/narrative-scene.js').then(m=>m.mountNarrative(intro,()=>progress,()=>language)).catch(e=>console.error('Narrative scene failed',e));

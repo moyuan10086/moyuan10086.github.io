@@ -1,0 +1,103 @@
+/* One set of accents for the contents, series index and reading progress. */
+:root { --reading-accent:#806033; --reading-mark:#ae8952; --reading-wash:#f7f3eb; }
+[data-theme='dark'] { --reading-accent:#e0be8b; --reading-mark:#c9a66d; --reading-wash:#343237; }
+body #aside-content #card-toc { padding:20px; }
+body #aside-content #card-toc .item-headline {
+  display:flex; align-items:center; gap:10px; margin:0 0 12px; padding-bottom:13px;
+  border-bottom:1px solid var(--site-line); color:var(--site-ink); font:600 18px/1.4 Georgia,'Songti SC',serif;
+}
+body #card-toc .item-headline i { color:var(--reading-mark); font-size:14px; }
+body #aside-content #card-toc .toc-percentage { margin:0 0 0 auto; color:var(--reading-accent); font:13px/1.5 Consolas,monospace; }
+body #aside-content #card-toc .toc-percentage:not(:empty)::after { content:'%'; }
+body #aside-content #card-toc .toc-content {
+  margin:0; width:100%; position:relative; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--site-line) transparent; max-height:min(54vh,calc(100dvh - 240px));
+}
+body #aside-content #card-toc .toc-content > ol { margin:0!important; }
+body #aside-content #card-toc .toc-content ol.toc-child { margin-left:7px; padding-left:6px; border-color:var(--site-line); }
+body #aside-content #card-toc .toc-content .toc-link {
+  margin:2px 0; padding:9px 9px 9px 12px; line-height:1.68; color:var(--site-muted);
+  border-radius:0 6px 6px 0; border-left:2px solid transparent; overflow-wrap:anywhere;
+  transition:color .16s,background-color .16s,border-color .16s;
+}
+body #aside-content #card-toc .toc-content .toc-link:hover { color:var(--reading-accent); background:var(--reading-wash); }
+body #aside-content #card-toc .toc-content .toc-link.active {
+  border-color:var(--reading-mark); color:var(--site-ink); background:var(--reading-wash); font-weight:600;
+}
+body #card-toc a:focus-visible { outline:2px solid var(--reading-mark)!important; outline-offset:-2px; }
+@media(max-width:900px) {
+  body #aside-content #card-toc { width:min(390px,calc(100vw - 28px)); right:14px; box-shadow:0 9px 50px #0d132630; }
+  body #aside-content #card-toc .toc-content { max-height:min(55dvh,calc(100dvh - 242px)); }
+  body #aside-content #card-toc .toc-content .toc-link { font-size:15px; padding-block:11px; }
+  body:has(#card-toc.open) #rightside #mobile-toc-button { color:var(--reading-accent); border-color:var(--reading-mark); background:var(--reading-wash); }
+}
+.series-index,.series-next { max-width:780px; margin:0 auto 24px; border-bottom:1px solid var(--site-line); }
+.series-index summary,.series-next a { display:flex; align-items:center; gap:12px; padding:14px 0; font-size:14px; line-height:1.65; color:var(--site-ink); cursor:pointer; }
+.series-index summary::-webkit-details-marker { display:none; }
+.series-index summary::after { content:'＋'; margin-left:auto; color:var(--reading-accent); }
+.series-index[open] summary::after { content:'−'; }
+.series-index summary small,.series-next small { color:var(--reading-accent); font:13px/1.6 Consolas,monospace; flex:none; }
+.series-index ol { max-height:42vh; overflow:auto; padding:0 6px 12px 34px; margin:0; list-style:decimal-leading-zero; }
+.series-index li { color:var(--reading-accent); padding:4px 0; }
+.series-index a { display:block; color:var(--site-muted); padding:4px 8px; line-height:1.65; }
+.series-index a[aria-current] { color:var(--site-ink); background:var(--reading-wash); }
+.series-next { margin-top:36px; border-top:1px solid var(--site-line); }
+.series-next a::after { content:'→'; margin-left:auto; }
+.series-next a:hover,.series-index a:hover { color:var(--reading-accent); }
+body #page .tag-filter { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:0 0 24px; }
+.tag-filter input { flex:1; min-width:135px; color:var(--site-ink); background:var(--site-bg); border:1px solid var(--site-line); padding:9px 14px; border-radius:6px; }
+.tag-filter button { color:var(--reading-accent); padding:8px 4px; }
+body #page .tag-cloud-list { text-align:left; display:flex; flex-wrap:wrap; gap:10px; }
+body #page .tag-cloud-list a { display:inline-flex; align-items:center; gap:10px; border:1px solid var(--site-line); border-radius:6px; margin:0; padding:7px 12px; color:var(--site-ink)!important; background:var(--site-bg); font-size:14px; line-height:1.55; }
+body #page .tag-cloud-list a:hover { background:var(--reading-wash); border-color:var(--reading-mark); }
+.tag-cloud-list a small { color:var(--reading-accent); font:13px Consolas,monospace; }
+body #page .tag-cloud-list a[hidden],.tag-filter [hidden] { display:none; }
+#article-container .math-fallback { display:block; white-space:pre-wrap; padding:12px; overflow-wrap:anywhere; background:var(--site-bg); }
+
+body #post-info .meta-secondline > .post-meta-separator:first-child { display:none; }
+body #post #article-container blockquote { border-left:3px solid var(--reading-mark); background:var(--reading-wash); color:var(--site-ink); }
+body:has(.writing-tools,#post) #rightside > div > button { background:var(--site-paper); color:var(--site-ink); }
+body:has(.writing-tools,#post) #rightside > div > button:hover { color:var(--reading-accent); background:var(--reading-wash); }
+
+body #search-mask { z-index:1020; }
+body #local-search .search-dialog { z-index:1021; background:var(--site-paper); }
+#local-search .search-dialog hr { border-top:1px solid var(--site-line); }
+#local-search .search-dialog hr::before { display:none; }
+#local-search .search-dialog :is(.search-dialog-title,.search-close-button,.search-keyword,.local-search-hit-item::marker) { color:var(--reading-accent); }
+#local-search .local-search-input input { border-color:var(--site-line); border-radius:8px; color:var(--site-ink); }
+#local-search .local-search-input input:focus-visible { outline:2px solid var(--reading-mark)!important; outline-offset:1px; }
+
+/* 辞赋图版。按母稿的 data-frame 取景。 */
+body #post #article-container .fu-plate {
+  display:block; margin:2.1em auto 2.4em; padding:0; text-align:center;
+  background:transparent; box-shadow:none; overflow:visible; break-inside:avoid;
+}
+#article-container .fu-plate .plate-window {
+  display:block; position:relative; overflow:hidden; width:100%; margin:auto;
+}
+body #post #article-container .fu-plate img {
+  display:block; position:absolute; margin:0!important; padding:0; max-width:none!important;
+  height:auto!important; max-height:none!important; border:0; border-radius:0; box-shadow:none;
+}
+body #post #article-container .fu-plate figcaption {
+  display:block; margin:.55em auto 0; padding:0; text-align:center; color:var(--reading-accent);
+  font:normal .89rem/1.7 "Songti SC",SimSun,serif; letter-spacing:.09em; background:none;
+}
+#article-container .figure-mark { vertical-align:super; line-height:0; font-size:.82em; }
+body #post #article-container :is(.figure-mark a,.figure-back) {
+  color:var(--reading-accent); text-decoration:none; border:none; padding:.35em .25em;
+  scroll-margin-top:7rem; font-family:system-ui,sans-serif;
+}
+#article-container .figure-back { font-size:1.1em; }
+body #post #article-container p:has(> .figure-back) {
+  font-size:.9rem; line-height:1.95; margin:.8em auto; text-align:left;
+  padding:.2em 0 .2em 1.9em; text-indent:-1.9em; overflow-wrap:anywhere;
+  text-wrap:pretty;
+}
+body #post #article-container p:has(> .figure-back) > :is(
+  a[href^="https://creativecommons.org/licenses/"],
+  a[href^="https://commons.wikimedia.org/"]
+) { display:inline-block; max-width:100%; text-indent:0; vertical-align:baseline; }
+body #post #article-container :is(.figure-mark a,.figure-back):is(:hover,:focus-visible,:target),
+body #post #article-container p:has(> .figure-back:target) { background:var(--reading-wash); }
+#article-container .fu-plate:has(:target) figcaption { text-decoration:underline; text-underline-offset:.35em; }

@@ -1,0 +1,12 @@
+body #content-inner > #page:has(.film-room) { max-width:1080px; padding:clamp(16px,3vw,42px); margin:auto; }
+#page:has(.film-room) .page-title { font:600 clamp(26px,4vw,40px)/1.4 Georgia,'Songti SC',serif; margin:0; text-align:left; }
+.film-room header { display:flex; align-items:center; justify-content:space-between; padding:14px 0 24px; font-size:14px; }
+.film-room header > span,.film-choices small { color:var(--reading-accent); font:12px/1.5 Consolas,monospace; letter-spacing:.09em; }
+.film-room header a [data-language='en'] { display:none; }
+html[data-ui-lang='en'] .film-room header a [data-language='en'] { display:inline; }
+#article-container .film-room video { width:100%; aspect-ratio:16/9; max-height:62vh; display:block; background:#101317; border-radius:6px; }
+.film-choices { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:22px; }
+.film-choices button { display:flex; gap:14px; padding:17px 4px; border-top:2px solid var(--site-line); text-align:left; font:16px/1.75 Georgia,'Songti SC',serif; color:var(--site-muted); }
+.film-choices small { margin-top:5px; }
+.film-choices button:is(:hover,[aria-pressed=true]) { border-color:var(--reading-mark); color:var(--site-ink); }
+@media(max-width:640px) { .film-choices { grid-template-columns:1fr; gap:0; } .film-room header > span { font-size:10px; } }

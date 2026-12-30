@@ -1,10 +1,26 @@
 {
   "stats": {
-    "posts": 67,
-    "tags": 270,
-    "categories": 23
+    "posts": 69,
+    "tags": 275,
+    "categories": 25
   },
   "posts": [
+    {
+      "title": "晦明赋：穷达有时，心光不灭",
+      "path": "/2026/12/29/huiming-fu/",
+      "date": "2026-12-29",
+      "cover": "/images/posts/huiming-fu/huiming-fu-film-cover.webp",
+      "category": "文学",
+      "description": "穷达有时，心光不灭。从霜天野渡到实验室的灯火，写功成者，也写那些未被人记住的名字。"
+    },
+    {
+      "title": "困龙腾渊赋：英雄岂以一时论",
+      "path": "/2026/12/29/kunlong-tengyuan-fu/",
+      "date": "2026-12-29",
+      "cover": "/images/posts/kunlong-tengyuan-fu/kunlong-tengyuan-fu.webp",
+      "category": "文学",
+      "description": "从秦琼卖马、韩信受辱，写到门罗园的灯与长岛上未竟的高塔。龙在深渊时如何自守，得势之后又如何知止？"
+    },
     {
       "title": "为什么我们总爱把文化做成一道有标准答案的题？",
       "path": "/2026/10/01/22-culture-and-standard-answer/",
@@ -84,22 +100,6 @@
       "cover": "/images/folio/02.svg?v=1#art3",
       "category": "具身智能系列",
       "description": "千万只活蹦乱跳的猫狗每天都在完成极其复杂的四足越野和重力平衡。一只智能项圈记录的物理动力学加速度，或许是具身时代最便宜、最高频的分布式现实数据源。"
-    },
-    {
-      "title": "世界模型，为什么一定要是人类眼中的世界？",
-      "path": "/2026/09/17/embodied-04-non-human-world-models/",
-      "date": "2026-09-17",
-      "cover": "/images/folio/02.svg?v=1#art4",
-      "category": "具身智能系列",
-      "description": "人类的眼睛从来不是世界的客观全貌。超声波、红外、触觉与电磁感应，生物界早就证明每个物种都活在自己的环境界（Umwelt）里。机器的世界模型，不必向人类认知屈服。"
-    },
-    {
-      "title": "数据很多，不等于数据能用——谁来给物理世界“炼油”？",
-      "path": "/2026/09/17/embodied-03-physical-refining/",
-      "date": "2026-09-17",
-      "cover": "/images/folio/02.svg?v=1#art5",
-      "category": "具身智能系列",
-      "description": "人类上传互联网的内容早就被大脑完成了第一次清洗，而物理世界的原始传感器数据，更像未脱硫的重质原油。未来的具身独角兽，很可能诞生在物理数据炼油厂。"
     }
   ]
 }

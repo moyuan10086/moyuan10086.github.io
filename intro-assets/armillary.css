@@ -139,3 +139,6 @@
   #intro #my-skip { font-size:13px; }
   #intro #my-language { width:39px; font-size:14px; }
 }
+
+#intro #my-writing { padding:10px 0; font-size:clamp(13px, 2vw, 15px); }
+@media(max-width:360px){ #intro .my-nav { gap:8px; left:12px; right:12px; } }

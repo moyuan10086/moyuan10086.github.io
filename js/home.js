@@ -74,51 +74,62 @@
     const newsDetails = root.querySelector('#news-directory');
     const news = root.querySelector('#daily-news');
     const newsStatus = root.querySelector('#news-status');
-    on(news,'load',() => { news.classList.add('is-loaded'); newsStatus.textContent = '今日热点'; });
-    on(news,'error',() => { newsStatus.textContent = '今日热点暂时无法加载，稍后重新展开可重试。'; news.removeAttribute('src'); });
-    on(newsDetails,'toggle',() => { if (newsDetails.open && !news.hasAttribute('src')) news.src = news.dataset.src; });
-    const video = root.querySelector('.home-video');
-    const finale = root.querySelector('.motivation-finale');
-    const caption = root.querySelector('#motivation-caption');
-    const playToggle = root.querySelector('#motivation-play-toggle');
-    const audioToggle = root.querySelector('#motivation-audio-toggle');
-    const clips = [
-      {src:'/videos/motivation-01-web.mp4',text:'我以为这是我经历的最艰难时候，多年以后才发现，这仅仅是开始。'},
-      {src:'/videos/motivation-02-web.mp4',text:'不要怕，坚持下去，坚持到最后的胜利。'}
+    const retry = root.querySelector('#news-retry');
+    const feeds = [
+      'https://cdn.jsdelivr.net/gh/vikiboss/60s-static-host@main/static/60s/',
+      'https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/60s/'
     ];
-    let clipIndex = 0;
-    let inView = false;
-    let userPaused = false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    video.volume = .22;
-    const play = () => video.play().catch(() => { playToggle.textContent = '播放'; });
-    const setClip = index => {
-      clipIndex = index;
-      video.src = clips[index].src;
-      caption.textContent = clips[index].text;
-      video.load();
-    };
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      inView = entry.isIntersecting;
-      if (inView && !video.hasAttribute('src')) setClip(clipIndex);
-      if (inView && !userPaused && !reducedMotion) play();
-      if (!inView) video.pause();
-    }), {threshold:.08});
-    observer.observe(finale);
-    on(video,'loadeddata',() => { if (inView && !userPaused && !reducedMotion) play(); });
-    on(video,'ended',() => setClip((clipIndex + 1) % clips.length));
-    on(video,'play',() => { playToggle.textContent = '暂停'; playToggle.setAttribute('aria-label','暂停视频'); });
-    on(video,'pause',() => { playToggle.textContent = '播放'; playToggle.setAttribute('aria-label','播放视频'); });
-    on(playToggle,'click',() => { userPaused = !video.paused; if (userPaused) video.pause(); else play(); });
-    on(audioToggle,'click',() => {
-      video.muted = !video.muted;
-      audioToggle.textContent = video.muted ? '开启声音' : '关闭声音';
-      audioToggle.setAttribute('aria-pressed',String(!video.muted));
-      audioToggle.setAttribute('aria-label',video.muted ? '开启视频声音' : '关闭视频声音');
-    });
-    on(video,'error',() => { root.querySelector('.video-status').textContent = '短片暂时无法播放，请稍后重试。'; });
-    on(document,'visibilitychange',() => { if (document.hidden) video.pause(); });
-    dispose = () => { controller.abort(); clearTimeout(typingTimer); request?.abort(); observer.disconnect(); video.pause(); };
+    const edition = offset => new Date(Date.now() + (8 - 24 * offset) * 3600000).toISOString().slice(0, 10);
+    let activeNews, loadedDate;
+    async function loadNews() {
+      const today = edition(0);
+      if (!newsDetails.open || activeNews || loadedDate === today || signal.aborted) return;
+      retry.hidden = true;
+      newsStatus.textContent = '正在加载每日新闻…';
+      news.replaceChildren();
+      for (const date of [today, edition(1)]) {
+        for (const base of feeds) {
+          activeNews = new AbortController();
+          const timeout = setTimeout(() => activeNews.abort(), 3500);
+          try {
+            const response = await fetch(base + date + '.json', {
+              signal: activeNews.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
+            });
+            if (!response.ok) continue;
+            const data = await response.json();
+            if (signal.aborted || activeNews.signal.aborted) return;
+            if (data.date !== date || !Array.isArray(data.news)) continue;
+            const items = data.news.filter(item => typeof item === 'string' && item.trim()).slice(0, 15);
+            if (!items.length) continue;
+            for (const item of items) {
+              const li = document.createElement('li');
+              li.textContent = item.trim();
+              news.append(li);
+            }
+            loadedDate = date;
+            newsStatus.textContent = date;
+            if (date !== today) {
+              const label = document.createElement('span');
+              label.textContent = '今日版暂不可用，显示上一期。';
+              newsStatus.append(' · ', label);
+              retry.hidden = false;
+            }
+            return;
+          } catch (_) {
+            if (signal.aborted) return;
+          } finally {
+            clearTimeout(timeout);
+            activeNews = null;
+          }
+        }
+      }
+      newsStatus.textContent = '每日新闻暂时无法加载。';
+      retry.hidden = false;
+    }
+    on(newsDetails, 'toggle', loadNews);
+    on(retry, 'click', loadNews);
+    if (newsDetails.open) loadNews();
+    dispose = () => { controller.abort(); clearTimeout(typingTimer); request?.abort(); activeNews?.abort(); };
   }
   document.addEventListener('pjax:send', () => dispose());
   document.addEventListener('pjax:complete', init);
